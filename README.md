@@ -13,8 +13,6 @@ SIMAKSI Gunung adalah aplikasi berbasis Laravel yang dirancang untuk membantu pr
 
 ## Preview / Screenshot
 
-Tempatkan screenshot aplikasi pada folder `docs/images/` dengan nama file berikut:
-
 ![Landing Page] <img width="1685" height="862" alt="image" src="https://github.com/user-attachments/assets/613f5c97-4008-4e27-be59-bbc684f06690" />
 ![Dashboard User]<img width="1225" height="835" alt="image" src="https://github.com/user-attachments/assets/880caf58-d9ab-4277-a50a-68b167f36936" />
 
