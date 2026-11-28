@@ -164,8 +164,6 @@
         .terms-checkbox{ display:flex; align-items:flex-start; gap:var(--simaksi-space-3); margin-bottom:var(--simaksi-space-6); }
         .terms-checkbox input[type="checkbox"]{ margin-top:2px; width:20px; height:20px; flex-shrink:0; accent-color:var(--simaksi-primary); cursor:pointer; }
         .terms-checkbox label{ font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); cursor:pointer; }
-        .terms-checkbox a{ color:var(--simaksi-primary); text-decoration:underline; font-weight:600; }
-        .terms-checkbox a:hover{ color:var(--simaksi-accent); }
 
         @media (max-width:768px){
             .form-row{ grid-template-columns:1fr; gap:0; }
@@ -217,7 +215,7 @@
                         <label class="form-label">Nama Lengkap <span class="required" aria-hidden="true">*</span></label>
                         <div class="input-wrap">
                             <i class="fa fa-user field-icon" aria-hidden="true"></i>
-                            <input type="text" name="nama_lengkap" class="form-input"
+                            <input type="text" name="nama_lengkap" class="form-input" aria-label="Nama Lengkap"
                                    placeholder="Masukkan nama lengkap"
                                    required
                                    minlength="3"
@@ -235,7 +233,7 @@
                             <label class="form-label">Email <span class="required" aria-hidden="true">*</span></label>
                             <div class="input-wrap">
                                 <i class="fa fa-envelope field-icon" aria-hidden="true"></i>
-                                <input type="email" name="email" class="form-input"
+                                <input type="email" name="email" class="form-input" aria-label="Email"
                                        placeholder="contoh@email.com"
                                        required
                                        maxlength="100"
@@ -251,7 +249,7 @@
                             <label class="form-label">No. Telepon <span class="required" aria-hidden="true">*</span></label>
                             <div class="input-wrap">
                                 <i class="fa fa-phone field-icon" aria-hidden="true"></i>
-                                <input type="tel" name="no_telepon" class="form-input"
+                                <input type="tel" name="no_telepon" class="form-input" aria-label="No. Telepon"
                                        placeholder="08123456789"
                                        required
                                        minlength="10"
@@ -271,7 +269,7 @@
                         <label class="form-label">Alamat <span class="required" aria-hidden="true">*</span></label>
                         <div class="input-wrap">
                             <i class="fa fa-location-dot field-icon" aria-hidden="true"></i>
-                            <textarea name="alamat" class="form-input"
+                            <textarea name="alamat" class="form-input" aria-label="Alamat"
                                       placeholder="Masukkan alamat lengkap"
                                       maxlength="255"
                                       required>{{ old('alamat') }}</textarea>
@@ -322,8 +320,8 @@
                     <div class="terms-checkbox">
                         <input type="checkbox" name="terms" id="terms" required>
                         <label for="terms">
-                            Saya menyetujui <a href="#">Syarat &amp; Ketentuan</a> dan
-                            <a href="#">Kebijakan Privasi</a> SIMAKSI.COM
+                            Saya menyetujui Syarat &amp; Ketentuan dan
+                            Kebijakan Privasi SIMAKSI.COM
                         </label>
                     </div>
 

@@ -184,7 +184,7 @@
                     <form action="{{ route('gunung.search') }}" method="GET" class="navbar-search-form" data-search-form>
                         <div class="search-container">
                             <i class="fas fa-search search-icon"></i>
-                            <input id="navbarSearchInput" type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
+                            <input id="navbarSearchInput" type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." aria-label="Cari gunung" class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
                             <button id="navbarSearchClear" type="button" class="btn-clear-search" aria-label="Hapus">
                                 <i class="fas fa-times"></i>
                             </button>
@@ -244,7 +244,7 @@
                     <form action="{{ route('gunung.search') }}" method="GET" class="mt-2" data-search-form>
                         <div class="search-container">
                             <i class="fas fa-search search-icon"></i>
-                            <input type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
+                            <input type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." aria-label="Cari gunung" class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
                             <button type="submit" class="btn-search">
                                 <i class="fas fa-search"></i>
                             </button>

@@ -136,8 +136,6 @@
         }
         .remember-me{ display:flex; align-items:center; gap:var(--simaksi-space-2); min-height:var(--simaksi-touch); cursor:pointer; color:var(--simaksi-muted); }
         .remember-me input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--simaksi-primary); cursor:pointer; }
-        .forgot-link{ display:inline-flex; align-items:center; min-height:var(--simaksi-touch); color:var(--simaksi-primary); text-decoration:none; font-weight:600; }
-        .forgot-link:hover{ color:var(--simaksi-accent); text-decoration:underline; }
 
         .btn-google{
             display:flex; align-items:center; justify-content:center; gap:var(--simaksi-space-2);
@@ -202,7 +200,7 @@
                     <label class="form-label">Email</label>
                     <div class="input-wrap">
                         <i class="fa fa-envelope field-icon" aria-hidden="true"></i>
-                        <input type="email" name="email" class="form-input" placeholder="masukkan@email.com" required value="{{ old('email') }}" maxlength="100" autocomplete="email">
+                        <input type="email" name="email" class="form-input" aria-label="Email" placeholder="masukkan@email.com" required value="{{ old('email') }}" maxlength="100" autocomplete="email">
                     </div>
                 </div>
 
@@ -220,7 +218,6 @@
                         <input type="checkbox" name="remember">
                         <span>Ingat Saya</span>
                     </label>
-                    <a href="#" class="forgot-link">Lupa Password?</a>
                 </div>
 
                 <button type="submit" class="btn-login"><i class="fa fa-right-to-bracket me-1" aria-hidden="true"></i> Masuk</button>

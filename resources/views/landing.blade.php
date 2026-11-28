@@ -212,6 +212,7 @@
     .landing-footer-links{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; }
     .landing-footer-links a{ display:inline-flex; align-items:center; min-height: var(--simaksi-touch); color: var(--simaksi-muted); text-decoration:none; font-size: var(--simaksi-fs-sm); font-weight:600; }
     .landing-footer-links a:hover{ color: var(--simaksi-accent); text-decoration:underline; }
+    .landing-footer-links span{ display:inline-flex; align-items:center; min-height: var(--simaksi-touch); color: var(--simaksi-muted); font-size: var(--simaksi-fs-sm); font-weight:600; }
     .landing-footer-bottom{ border-top:1px solid var(--simaksi-border); margin-top: var(--simaksi-space-6); padding-top: var(--simaksi-space-4); text-align:center; font-size: var(--simaksi-fs-sm); color: var(--simaksi-muted); }
 </style>
 
@@ -511,15 +512,15 @@
             <div class="col-6 col-lg-2">
                 <div class="landing-footer-heading">Tentang</div>
                 <ul class="landing-footer-links">
-                    <li><a href="#">Tentang Kami</a></li>
+                    <li><a href="{{ route('tentang') }}">Tentang Kami</a></li>
                     <li><a href="{{ route('gunung.index') }}">Daftar Gunung</a></li>
                 </ul>
             </div>
             <div class="col-6 col-lg-2">
                 <div class="landing-footer-heading">Panduan</div>
                 <ul class="landing-footer-links">
-                    <li><a href="#">Cara Mendaftar</a></li>
-                    <li><a href="#">Keselamatan</a></li>
+                    <li><a href="{{ route('panduan') }}">Cara Mendaftar</a></li>
+                    <li><span>Keselamatan</span></li>
                 </ul>
             </div>
             <div class="col-6 col-lg-2">
