@@ -14,7 +14,7 @@
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <h1 class="h3 mb-1 fw-bold">📋 Manajemen Pendaftaran</h1>
+                <h1 class="h3 mb-1 fw-bold"><i class="fa fa-clipboard-list simaksi-icon me-2" aria-hidden="true"></i>Manajemen Pendaftaran</h1>
                 <p class="mb-0 text-muted">Kelola dan setujui pendaftaran pendakian</p>
             </div>
             <div>
@@ -26,18 +26,6 @@
     </div>
 
 
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            </div>
-        </div>
-    @endif
-
     <!-- Statistics Cards -->
     <div class="row mb-4">
         <div class="col-xl-3 col-md-6 mb-3">
@@ -45,7 +33,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-primary bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile" aria-hidden="true">
                                 <i class="fas fa-clipboard-list text-primary fs-4"></i>
                             </div>
                         </div>
@@ -62,7 +50,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-warning bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile simaksi-icon-tile--warning" aria-hidden="true">
                                 <i class="fas fa-clock text-warning fs-4"></i>
                             </div>
                         </div>
@@ -79,7 +67,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-success bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile simaksi-icon-tile--success" aria-hidden="true">
                                 <i class="fas fa-check-circle text-success fs-4"></i>
                             </div>
                         </div>
@@ -96,7 +84,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-danger bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile simaksi-icon-tile--danger" aria-hidden="true">
                                 <i class="fas fa-times-circle text-danger fs-4"></i>
                             </div>
                         </div>
@@ -115,7 +103,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 py-3">
-                    <h5 class="mb-0 fw-bold text-dark">📊 Daftar Pendaftaran</h5>
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fa fa-table simaksi-icon me-2" aria-hidden="true"></i>Daftar Pendaftaran</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -141,11 +129,9 @@
                                             @if($pendaftaran->gunung && $pendaftaran->gunung->gambar)
                                                 <img src="{{ asset('images/gunung/' . $pendaftaran->gunung->gambar) }}"
                                                      alt="{{ $pendaftaran->gunung->nama_gunung }}"
-                                                     class="rounded shadow-sm"
-                                                     style="width: 80px; height: 60px; object-fit: cover;">
+                                                     class="admin-thumb">
                                             @else
-                                                <div class="bg-light rounded d-flex align-items-center justify-content-center"
-                                                     style="width: 80px; height: 60px;">
+                                                <div class="admin-thumb">
                                                     <i class="fas fa-mountain text-muted"></i>
                                                 </div>
                                             @endif
@@ -204,7 +190,7 @@
                                             @endif
                                         </td>
                                         <td class="py-3">
-                                            <div class="d-flex gap-2">
+                                            <div class="d-flex gap-2 admin-actions">
                                                 <a href="{{ route('admin.pendaftaran.show', $pendaftaran->id_pendaftaran) }}"
                                                    class="btn btn-info btn-sm rounded-pill px-3">
                                                     <i class="fas fa-eye me-1"></i>Lihat
@@ -214,9 +200,8 @@
                                                     @csrf
                                                     @method('PATCH')
                                                     <select name="status"
-                                                            class="form-select form-select-sm d-inline-block"
+                                                            class="form-select form-select-sm d-inline-block admin-status-select"
                                                             data-current-status="{{ $pendaftaran->status }}"
-                                                            style="width: auto; min-width: 120px;"
                                                             onchange="confirmStatusChange(this, {{ $pendaftaran->id_pendaftaran }})">
                                                         <option value="menunggu" {{ $pendaftaran->status == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                                                         <option value="disetujui" {{ $pendaftaran->status == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
@@ -246,72 +231,7 @@
     </div>
 </div>
 
-<style>
-.bg-gradient-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.avatar {
-    width: 40px;
-    height: 40px;
-}
-
-.table-hover tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.025);
-}
-
-.card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-}
-
-.btn {
-    transition: all 0.2s ease;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-}
-
-.form-select {
-    border-radius: 0.375rem;
-    border: 1px solid #dee2e6;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.form-select:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-}
-
-@media (max-width: 768px) {
-    .container-fluid {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-
-    .table-responsive {
-        border-radius: 0.375rem;
-    }
-
-    .card-body {
-        padding: 1rem;
-    }
-
-    .d-flex.gap-2 {
-        flex-direction: column;
-        gap: 0.5rem !important;
-    }
-
-    .btn {
-        width: 100%;
-    }
-}
-</style>
+{{-- Page overrides removed: cards, buttons, selects and tables use partials/simaksi-tokens + admin layout --}}
 
 <script>
 function confirmStatusChange(selectElement, id) {

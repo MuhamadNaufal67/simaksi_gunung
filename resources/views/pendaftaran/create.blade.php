@@ -14,11 +14,11 @@
             <span class="mx-2">/</span>
             <span class="fw-semibold">Tambah Pendaftaran</span>
         </div>
-        <h1 class="fw-bold">📝 Tambah Pendaftaran</h1>
+        <h1 class="fw-bold"><i class="fa fa-file-pen simaksi-icon me-2" aria-hidden="true"></i>Tambah Pendaftaran</h1>
         <p class="mb-0">Lengkapi data pendakian, anggota, dan persetujuan dalam satu alur.</p>
     </div>
 
-    <div class="card card-simaksi" style="padding:0;">
+    <div class="card card-simaksi p-0 simaksi-form-shell">
         <form id="formPendaftaran" action="{{ route('pendaftaran.store') }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
 
@@ -30,16 +30,16 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-user-tie" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-user-tie simaksi-icon" aria-hidden="true"></i>
                             Informasi Pendaki
                         </div>
                     </div>
                     <div class="card-body">
                         {{-- Jika user datang dari tombol "Daftar SIMAKSI" (rute spesifik) --}}
                         <div class="mb-3">
-                            <label for="gunung_id">Gunung Tujuan</label>
+                            <label for="gunung_id" class="form-label">Gunung Tujuan</label>
                             @if(isset($gunung) && isset($rute))
-                                <input type="text" class="form-control" value="{{ $gunung->nama_gunung }}" readonly>
+                                <input type="text" class="form-control" aria-label="Gunung Tujuan" value="{{ $gunung->nama_gunung }}" readonly>
                                 <input type="hidden" name="gunung_id" value="{{ $gunung->id_gunung }}">
                             @else
                                 <select name="gunung_id" id="gunung_id" class="form-select" required>
@@ -52,9 +52,9 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="rute_pendakian_id">Rute Pendakian</label>
+                            <label for="rute_pendakian_id" class="form-label">Rute Pendakian</label>
                             @if(isset($gunung) && isset($rute))
-                                <input type="text" class="form-control" value="{{ $rute->nama_rute }}" readonly>
+                                <input type="text" class="form-control" aria-label="Rute Pendakian" value="{{ $rute->nama_rute }}" readonly>
                                 <input type="hidden" name="rute_pendakian_id" value="{{ $rute->id_rute }}">
                                 <input type="hidden" id="harga_raw" value="{{ $rute->harga }}">
                             @else
@@ -77,12 +77,12 @@
 
                         <div class="mb-3">
                             <label class="form-label">Upload Foto Identitas (KTP/SIM/KK)</label>
-                            <input type="file" name="foto_identitas" class="form-control" accept=".jpg,.jpeg,.png" data-validate="file" data-allowed-ext="jpg,jpeg,png" required>
+                            <input type="file" name="foto_identitas" class="form-control" aria-label="Upload Foto Identitas (KTP/SIM/KK)" accept=".jpg,.jpeg,.png" data-validate="file" data-allowed-ext="jpg,jpeg,png" required>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Jenis Identitas</label>
+                                <label class="form-label" for="jenis_identitas">Jenis Identitas</label>
                                 <select name="jenis_identitas" id="jenis_identitas" class="form-select" data-identity-type-source='[name="no_identitas"]' required>
                                     <option value="">-- Pilih Jenis Identitas --</option>
                                     <option value="KTP">KTP</option>
@@ -92,14 +92,14 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Nomor Identitas</label>
-                                <input type="text" name="no_identitas" class="form-control" placeholder="Masukkan Nomor Identitas" data-validate="identity" data-identity-type-target="#jenis_identitas" maxlength="20" required>
+                                <input type="text" name="no_identitas" class="form-control" aria-label="Nomor Identitas" placeholder="Masukkan Nomor Identitas" data-validate="identity" data-identity-type-target="#jenis_identitas" maxlength="20" required>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Jenis Kelamin Pendaki Utama</label>
-                                <select name="jenis_kelamin" class="form-select" required>
+                                <select name="jenis_kelamin" class="form-select" aria-label="Jenis Kelamin Pendaki Utama" required>
                                     <option value="">-- Pilih --</option>
                                     <option value="Laki-laki">Laki-laki</option>
                                     <option value="Perempuan">Perempuan</option>
@@ -107,7 +107,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Usia Pendaki Utama</label>
-                                <input type="number" name="usia" class="form-control" min="1" max="100" data-validate="age" required>
+                                <input type="number" name="usia" class="form-control" aria-label="Usia Pendaki Utama" min="1" max="100" data-validate="age" required>
                             </div>
                         </div>
                     </div>
@@ -117,30 +117,30 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-route" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-route simaksi-icon" aria-hidden="true"></i>
                             Data Pendakian
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Jumlah Pendaki</label>
+                                <label class="form-label" for="jumlah_pendaki">Jumlah Pendaki</label>
                                 <input type="number" name="jumlah_pendaki" id="jumlah_pendaki" class="form-control" min="1" max="100" value="1" data-validate="quantity" required>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Harga per Pendaki (Rp)</label>
+                                <label class="form-label" for="harga">Harga per Pendaki (Rp)</label>
                                 <input type="text" id="harga" readonly class="form-control"
                                     @if(isset($rute)) value="{{ number_format($rute->harga, 0, ',', '.') }}" @endif>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Total Biaya (Rp)</label>
+                                <label class="form-label" for="total_biaya">Total Biaya (Rp)</label>
                                 <input type="text" id="total_biaya" readonly class="form-control"
                                     @if(isset($rute)) value="{{ number_format($rute->harga, 0, ',', '.') }}" @endif>
                             </div>
                         </div>
 
                         <div class="alert alert-info border-0 mt-3">
-                            <i class="fa fa-info-circle me-2"></i>
+                            <i class="fa fa-info-circle me-2" aria-hidden="true"></i>
                             Total akan dihitung otomatis berdasarkan jumlah pendaki dan rute.
                         </div>
                     </div>
@@ -150,7 +150,7 @@
                 <div class="card mb-4" id="anggotaContainer" style="display:none;">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-users" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-users simaksi-icon" aria-hidden="true"></i>
                             Anggota Pendakian
                         </div>
                     </div>
@@ -163,7 +163,7 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-toolbox" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-toolbox simaksi-icon" aria-hidden="true"></i>
                             Peminjaman Alat
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-receipt" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-receipt simaksi-icon" aria-hidden="true"></i>
                             Ringkasan Biaya
                         </div>
                     </div>
@@ -192,8 +192,8 @@
                                 <div class="small text-muted">(Biaya SIMAKSI + Biaya Peminjaman Alat)</div>
                             </div>
                             <div class="col-12 col-md-4 text-md-end">
-                                <div class="fw-bold" style="font-size:1.15rem; color:var(--simaksi-primary);">
-                                    💳 Total Pembayaran: Rp<span id="totalBiayaKeseluruhan">0</span>
+                                <div class="simaksi-total-amount">
+                                    <i class="fa fa-credit-card me-2" aria-hidden="true"></i>Total Pembayaran: Rp<span id="totalBiayaKeseluruhan">0</span>
                                 </div>
                             </div>
                         </div>
@@ -204,13 +204,13 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-circle-check" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-circle-check simaksi-icon" aria-hidden="true"></i>
                             Persetujuan
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="alert alert-warning border-0">
-                            <i class="fa fa-triangle-exclamation me-2"></i>
+                            <i class="fa fa-triangle-exclamation me-2" aria-hidden="true"></i>
                             Pastikan semua data anggota benar sebelum menyimpan & bayar.
                         </div>
 
@@ -1146,63 +1146,99 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 {{-- ===================== Payment Modal (keep ids used by JS) ===================== --}}
-<div class="modal fade" id="modalPembayaran" tabindex="-1" aria-labelledby="modalPembayaranLabel" aria-hidden="true">
+<style>
+    /* Payment modal — page-scoped, built on partials/simaksi-tokens.
+       #modalBiayaAlatContainer keeps its inline style: the script writes its style.display. */
+    .pay-modal .modal-content{ overflow:hidden; border:0; }
+    .pay-modal-header{ background:var(--simaksi-accent); border:0; padding:var(--simaksi-space-6) var(--simaksi-space-8); }
+    .pay-modal-header :focus-visible{ outline-color:#fff; }
+    .pay-modal-title-wrap{ display:flex; align-items:center; gap:var(--simaksi-space-3); }
+    .pay-modal-icon{ font-size:var(--simaksi-fs-xl); color:#fff; line-height:1; }
+    .pay-modal-title{ color:#fff; font-weight:700; margin:0; font-size:var(--simaksi-fs-xl); }
+    .pay-modal-body{ padding:var(--simaksi-space-8); }
+    .pay-greeting{ text-align:center; margin-bottom:var(--simaksi-space-6); }
+    .pay-greeting-text{ font-size:var(--simaksi-fs-base); margin:0; }
+    .pay-greeting-text strong{ color:var(--simaksi-accent); }
+    .pay-greeting-hint{ color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); margin:var(--simaksi-space-1) 0 0; }
+    .pay-summary{ background:var(--simaksi-bg); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card); padding:var(--simaksi-space-6); margin-bottom:var(--simaksi-space-6); }
+    .pay-row{ display:flex; justify-content:space-between; align-items:center; gap:var(--simaksi-space-3); padding:var(--simaksi-space-3) 0; border-bottom:1px solid var(--simaksi-border); }
+    .pay-label{ color:var(--simaksi-muted); font-weight:600; display:flex; align-items:center; gap:var(--simaksi-space-2); }
+    .pay-label-icon{ font-size:var(--simaksi-fs-base); color:var(--simaksi-primary); width:20px; text-align:center; }
+    .pay-value{ color:var(--simaksi-accent); font-weight:700; font-size:var(--simaksi-fs-base); text-align:right; }
+    .pay-alat-detail{ margin-top:var(--simaksi-space-3); padding:var(--simaksi-space-3); background:var(--simaksi-card); border-radius:var(--simaksi-radius-control); font-size:var(--simaksi-fs-sm); }
+    .pay-total-row{ display:flex; justify-content:space-between; align-items:center; gap:var(--simaksi-space-3); padding:var(--simaksi-space-4) 0 0; margin-top:var(--simaksi-space-2); }
+    .pay-total-label{ color:var(--simaksi-accent); font-weight:700; font-size:var(--simaksi-fs-lg); display:flex; align-items:center; gap:var(--simaksi-space-2); }
+    .pay-total-value{ color:var(--simaksi-accent); font-weight:800; font-size:var(--simaksi-fs-xl); }
+    .pay-actions{ display:flex; flex-direction:column; gap:var(--simaksi-space-3); }
+    .pay-btn{ min-height:48px; font-size:var(--simaksi-fs-base); gap:var(--simaksi-space-2); }
+    .pay-btn-icon{ font-size:var(--simaksi-fs-base); }
+    .pay-secure{ text-align:center; margin-top:var(--simaksi-space-6); }
+    .pay-secure-text{ color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); margin:0; }
+    .pay-secure-icon{ color:var(--simaksi-accent); }
+    @media (max-width: 575.98px){
+        .pay-modal-header{ padding:var(--simaksi-space-4); }
+        .pay-modal-body{ padding:var(--simaksi-space-4); }
+        .pay-summary{ padding:var(--simaksi-space-4); }
+        .pay-row, .pay-total-row{ flex-wrap:wrap; }
+    }
+</style>
+<div class="modal fade pay-modal" id="modalPembayaran" tabindex="-1" aria-labelledby="modalPembayaranLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius:20px; overflow:hidden; border:none;">
-            <div class="modal-header" style="background: linear-gradient(135deg, #104734 0%, #228B22 100%); border:none; padding:24px 32px;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <span style="font-size:2rem;">💳</span>
-                    <h5 class="modal-title" id="modalPembayaranLabel" style="color:#fff; font-weight:700; margin:0; font-size:1.5rem;">Pembayaran SIMAKSI</h5>
+        <div class="modal-content">
+            <div class="modal-header pay-modal-header">
+                <div class="pay-modal-title-wrap">
+                    <i class="fa fa-credit-card pay-modal-icon" aria-hidden="true"></i>
+                    <h5 class="modal-title pay-modal-title" id="modalPembayaranLabel">Pembayaran SIMAKSI</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
 
-            <div class="modal-body" style="padding:32px;">
-                <div style="text-align:center; margin-bottom:24px;">
-                    <p style="font-size:1.1rem; margin:0;">Halo, <strong style="color:#104734;">{{ Auth::user()->name }}</strong> 👋</p>
-                    <p style="color:#6c757d; font-size:0.9rem; margin-top:4px;">Silakan cek detail pembayaran Anda di bawah ini</p>
+            <div class="modal-body pay-modal-body">
+                <div class="pay-greeting">
+                    <p class="pay-greeting-text">Halo, <strong>{{ Auth::user()->name }}</strong> <i class="fa fa-hand simaksi-icon" aria-hidden="true"></i></p>
+                    <p class="pay-greeting-hint">Silakan cek detail pembayaran Anda di bawah ini</p>
                 </div>
 
-                <div style="background: linear-gradient(135deg, #f8fffe 0%, #e8f5e9 100%); border-radius:16px; padding:24px; margin-bottom:24px; border:2px solid #c8e6c9;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">🏔️</span> Gunung</span>
-                        <span id="modalGunung" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                <div class="pay-summary">
+                    <div class="pay-row">
+                        <span class="pay-label"><i class="fa fa-mountain pay-label-icon" aria-hidden="true"></i> Gunung</span>
+                        <span id="modalGunung" class="pay-value"></span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">🚶</span> Rute</span>
-                        <span id="modalRute" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                    <div class="pay-row">
+                        <span class="pay-label"><i class="fa fa-route pay-label-icon" aria-hidden="true"></i> Rute</span>
+                        <span id="modalRute" class="pay-value"></span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">📅</span> Tanggal Pendakian</span>
-                        <span id="modalTanggal" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                    <div class="pay-row">
+                        <span class="pay-label"><i class="fa fa-calendar pay-label-icon" aria-hidden="true"></i> Tanggal Pendakian</span>
+                        <span id="modalTanggal" class="pay-value"></span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">💰</span> Biaya SIMAKSI</span>
-                        <span id="modalBiayaSimaksi" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                    <div class="pay-row">
+                        <span class="pay-label"><i class="fa fa-money-bill pay-label-icon" aria-hidden="true"></i> Biaya SIMAKSI</span>
+                        <span id="modalBiayaSimaksi" class="pay-value"></span>
                     </div>
 
                     <div id="modalBiayaAlatContainer" style="display:none; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">🛠️</span> Biaya Peminjaman Alat</span>
-                            <span id="modalBiayaAlat" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                        <div class="pay-row border-0 p-0">
+                            <span class="pay-label"><i class="fa fa-toolbox pay-label-icon" aria-hidden="true"></i> Biaya Peminjaman Alat</span>
+                            <span id="modalBiayaAlat" class="pay-value"></span>
                         </div>
-                        <div id="modalAlatDetail" style="margin-top:12px; padding:12px; background: rgba(255,255,255,0.7); border-radius:8px; font-size:0.9rem;"></div>
+                        <div id="modalAlatDetail" class="pay-alat-detail"></div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 0; margin-top:8px;">
-                        <span style="color:#104734; font-weight:700; font-size:1.2rem; display:flex; align-items:center; gap:8px;"><span style="font-size:1.4rem;">💰</span> Total Bayar</span>
-                        <span style="color:#28a745; font-weight:700; font-size:1.5rem;">Rp<span id="modalTotal"></span></span>
+                    <div class="pay-total-row">
+                        <span class="pay-total-label"><i class="fa fa-money-bill pay-label-icon" aria-hidden="true"></i> Total Bayar</span>
+                        <span class="pay-total-value">Rp<span id="modalTotal"></span></span>
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:12px;">
-                    <button type="button" id="btnBayarSekarang" class="btn btn-success w-100" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); border:none; padding:16px; border-radius:12px; font-weight:700; font-size:1.1rem; display:flex; align-items:center; justify-content:center; gap:10px; transition:all 0.3s ease;">
-                        <span style="font-size:1.3rem;">💳</span><span>Bayar Sekarang</span>
+                <div class="pay-actions">
+                    <button type="button" id="btnBayarSekarang" class="btn btn-success w-100 pay-btn">
+                        <i class="fa fa-credit-card pay-btn-icon" aria-hidden="true"></i><span>Bayar Sekarang</span>
                     </button>
                 </div>
 
-                <div style="text-align:center; margin-top:20px;">
-                    <p style="color:#6c757d; font-size:0.85rem; margin:0;"><span style="color:#28a745;">🔒</span> Pembayaran aman dan terenkripsi</p>
+                <div class="pay-secure">
+                    <p class="pay-secure-text"><i class="fa fa-lock pay-secure-icon" aria-hidden="true"></i> Pembayaran aman dan terenkripsi</p>
                 </div>
             </div>
         </div>

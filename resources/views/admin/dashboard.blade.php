@@ -116,8 +116,8 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="{{ route('admin.pendaftaran.show', $pendaftaran->id_pendaftaran) }}" class="btn btn-outline-primary btn-sm">
-                                        <i class="fas fa-eye"></i>
+                                    <a href="{{ route('admin.pendaftaran.show', $pendaftaran->id_pendaftaran) }}" class="btn btn-outline-primary btn-sm" aria-label="Lihat detail pendaftaran">
+                                        <i class="fas fa-eye" aria-hidden="true"></i>
                                     </a>
                                 </td>
                             </tr>

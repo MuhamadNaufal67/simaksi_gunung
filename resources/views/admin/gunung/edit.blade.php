@@ -3,9 +3,11 @@
 @section('title', 'Edit Gunung - Admin')
 
 @section('content')
-<div class="container mt-5">
-    <h2>✏️ Edit Data Gunung</h2>
-    <a href="{{ route('admin.gunung.index') }}" class="btn btn-secondary mb-3">⬅️ Kembali</a>
+<div class="admin-form-page">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 class="h3 mb-0 fw-bold"><i class="fa fa-pen simaksi-icon me-2" aria-hidden="true"></i>Edit Data Gunung</h1>
+        <a href="{{ route('admin.gunung.index') }}" class="btn btn-secondary"><i class="fa fa-arrow-left me-2" aria-hidden="true"></i>Kembali</a>
+    </div>
 
     <form action="{{ route('admin.gunung.update', $gunung->id_gunung) }}" method="POST" enctype="multipart/form-data" class="card p-4 shadow-sm" data-confirm-message="Simpan perubahan data gunung ini?" data-confirm-title="Konfirmasi Perubahan" data-confirm-ok="Ya, simpan">
         @csrf
@@ -54,7 +56,7 @@
             <input type="file" name="gambar" id="gambar" class="form-control" accept=".jpg,.jpeg,.png" data-validate="file" data-allowed-ext="jpg,jpeg,png">
         </div>
 
-        <button type="submit" class="btn btn-primary px-4">💾 Perbarui</button>
+        <button type="submit" class="btn btn-primary px-4"><i class="fa fa-floppy-disk me-2" aria-hidden="true"></i>Perbarui</button>
     </form>
 </div>
 @endsection

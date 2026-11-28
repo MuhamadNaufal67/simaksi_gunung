@@ -5,299 +5,215 @@
 @section('content')
 <style>
     /* =========================================================
-       LANDING PAGE — premium SaaS polish
-       (Linear / Vercel / Stripe / Notion / Airbnb inspired)
-       Visual-only. No routes/controllers/logic touched here.
+       LANDING PAGE — visual-only, built on partials/simaksi-tokens.
+       No routes/controllers/logic touched here.
     ========================================================= */
 
-    .landing-section{ padding: 4rem 0; }
+    .landing-section{ padding: var(--simaksi-space-12) 0; }
+    @media (max-width: 575.98px){ .landing-section{ padding: var(--simaksi-space-8) 0; } }
 
-    .landing-divider{
-        height:1px;
-        margin: 0 auto;
-        max-width: 100%;
-        background: linear-gradient(90deg, transparent, var(--simaksi-border) 20%, var(--simaksi-border) 80%, transparent);
-    }
+    .landing-divider{ height:1px; margin:0 auto; max-width:100%; background:var(--simaksi-border); }
 
-    /* ---------- Hero region (soft gradient + glow) ---------- */
+    /* ---------- Hero region ---------- */
     .landing-hero-region{
         position:relative;
-        padding: 2.25rem 1.25rem 2.75rem;
-        border-radius: 32px;
-        background: linear-gradient(180deg, #ffffff 0%, #f6fbf8 55%, #eef8f1 100%);
+        padding: var(--simaksi-space-8) var(--simaksi-space-6);
+        border-radius: var(--simaksi-radius-modal);
+        background: var(--simaksi-card);
+        border: 1px solid var(--simaksi-border);
         overflow:hidden;
     }
-    .landing-hero-glow{
-        position:absolute;
-        border-radius:50%;
-        filter: blur(70px);
-        pointer-events:none;
-    }
-    .landing-hero-glow.g1{ width:340px; height:340px; top:-140px; left:-90px; background: rgba(21,128,61,.16); }
-    .landing-hero-glow.g2{ width:300px; height:300px; bottom:-150px; right:-70px; background: rgba(59,130,246,.10); }
-    .landing-hero-glow.g3{ width:220px; height:220px; top:35%; right:12%; background: rgba(16,185,129,.13); }
+    .landing-hero-glow{ position:absolute; border-radius:50%; filter: blur(64px); pointer-events:none; background: var(--simaksi-primary-soft); }
+    .landing-hero-glow.g1{ width:320px; height:320px; top:-136px; left:-88px; }
+    .landing-hero-glow.g2{ width:288px; height:288px; bottom:-144px; right:-72px; }
+    .landing-hero-glow.g3{ display:none; }
 
-    /* ---------- Hero floating card ---------- */
-    .landing-hero-wrap{
-        position:relative;
-        z-index:1;
-        border-radius: 28px;
-        padding: 3rem 2.5rem;
-        background: #ffffff;
-        border: 1px solid rgba(15,23,42,.05);
-        box-shadow: 0 25px 60px rgba(0,0,0,.08);
-        transition: transform .3s ease, box-shadow .3s ease;
-    }
-    .landing-hero-wrap:hover{
-        transform: translateY(-3px);
-        box-shadow: 0 32px 70px rgba(0,0,0,.10);
-    }
+    .landing-hero-wrap{ position:relative; z-index:1; }
 
     .landing-badge{
-        display:inline-flex; align-items:center; gap:.4rem;
+        display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
         background: var(--simaksi-primary-soft);
-        color: var(--simaksi-primary);
-        border-radius:999px;
-        padding:.4rem .85rem;
-        font-size:.78rem;
+        color: var(--simaksi-accent);
+        border-radius: var(--simaksi-radius-pill);
+        padding: var(--simaksi-space-1) var(--simaksi-space-3);
+        font-size: var(--simaksi-fs-xs);
         font-weight:700;
-        letter-spacing:.01em;
     }
-    .landing-badge .dot{ width:6px; height:6px; border-radius:50%; background:var(--simaksi-primary); display:inline-block; }
+    .landing-badge .dot{ width:8px; height:8px; border-radius:50%; background:var(--simaksi-primary); display:inline-block; }
 
     .landing-hero-title{
-        font-size: clamp(2rem, 3.6vw, 3rem);
-        line-height: 1.12;
-        letter-spacing: -0.025em;
+        font-size: clamp(var(--simaksi-fs-xl), 4vw, var(--simaksi-fs-2xl));
+        line-height: var(--simaksi-lh-heading);
+        letter-spacing: -0.02em;
         font-weight: 800;
         color: var(--simaksi-text);
-        margin: 1.1rem 0 1rem;
+        margin: var(--simaksi-space-4) 0 var(--simaksi-space-3);
     }
     .landing-hero-title .accent{ color: var(--simaksi-primary); }
 
     .landing-hero-subtitle{
-        color: #475569;
-        font-size: 1.04rem;
-        line-height: 1.75;
+        color: var(--simaksi-muted);
+        font-size: var(--simaksi-fs-base);
+        line-height: var(--simaksi-lh-body);
         max-width: 44ch;
-        margin-bottom: 1.9rem;
+        margin-bottom: var(--simaksi-space-6);
     }
 
-    .landing-hero-actions .btn{ padding:.75rem 1.5rem; font-size:.92rem; border-radius:999px; }
-    .landing-hero-actions .btn-simaksi-primary{
-        box-shadow: 0 10px 24px rgba(21,128,61,.28);
-        transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-    }
-    .landing-hero-actions .btn-simaksi-primary:hover{
-        transform: translateY(-2px);
-        box-shadow: 0 16px 32px rgba(21,128,61,.34);
-        filter: brightness(1.02);
-    }
-    .btn-simaksi-outline{
-        background:#fff; border:1px solid var(--simaksi-border); color:var(--simaksi-text); font-weight:700;
-        transition: transform .18s ease, border-color .18s ease, color .18s ease;
-    }
-    .btn-simaksi-outline:hover{ border-color:var(--simaksi-primary); color:var(--simaksi-primary); transform: translateY(-2px); }
-
-    /* ---------- Trust chips (below CTA) ---------- */
-    .landing-trust-grid{
-        margin-top: 2.15rem;
-        display:flex;
-        flex-wrap:wrap;
-        gap:.6rem .9rem;
-    }
+    /* ---------- Trust chips ---------- */
+    .landing-trust-grid{ margin-top: var(--simaksi-space-6); display:flex; flex-wrap:wrap; gap: var(--simaksi-space-2) var(--simaksi-space-3); }
     .landing-trust-chip{
-        display:flex; align-items:center; gap:.5rem;
-        font-size:.85rem; font-weight:600; color:var(--simaksi-text);
-        background:#f8fafc; border:1px solid var(--simaksi-border);
-        border-radius:999px; padding:.45rem .9rem;
+        display:flex; align-items:center; gap:var(--simaksi-space-2);
+        font-size: var(--simaksi-fs-sm); font-weight:600; color:var(--simaksi-text);
+        background: var(--simaksi-bg); border:1px solid var(--simaksi-border);
+        border-radius: var(--simaksi-radius-pill); padding: var(--simaksi-space-1) var(--simaksi-space-3);
     }
-    .landing-trust-chip i{ color:var(--simaksi-primary); font-size:.8rem; }
+    .landing-trust-chip i{ color:var(--simaksi-primary); font-size:var(--simaksi-fs-xs); }
 
-    /* ---------- Hero visual card (gunung) ---------- */
+    /* ---------- Hero visual card ---------- */
     .landing-visual-card{
         position:relative;
-        border-radius:24px;
+        border-radius: var(--simaksi-radius-card);
         overflow:hidden;
-        box-shadow: 0 25px 55px rgba(15,23,42,.16);
-        border: 1px solid rgba(15,23,42,.06);
+        border: 1px solid var(--simaksi-border);
+        box-shadow: var(--simaksi-shadow);
         aspect-ratio: 4 / 5;
-        max-height: 460px;
+        max-height: 456px;
     }
-    .landing-visual-card img{
-        width:100%; height:100%; object-fit:cover; display:block;
-        transition: transform .6s ease;
-    }
-    .landing-visual-card:hover img{ transform: scale(1.045); }
+    .landing-visual-card img{ width:100%; height:100%; object-fit:cover; display:block; }
     .landing-visual-card::after{
-        content:"";
-        position:absolute; inset:0;
-        background: linear-gradient(180deg, rgba(10,20,15,0) 45%, rgba(6,20,14,.55) 100%);
+        content:""; position:absolute; inset:0;
+        background: linear-gradient(180deg, rgba(11,36,26,0) 48%, rgba(11,36,26,.56) 100%);
         pointer-events:none;
     }
-
     .landing-visual-rating{
-        position:absolute; top:1rem; left:1rem; z-index:2;
-        background:#fff;
-        border-radius:14px;
-        padding:.55rem .85rem;
-        box-shadow: 0 10px 24px rgba(15,23,42,.16);
-        line-height:1.3;
+        position:absolute; top:var(--simaksi-space-4); left:var(--simaksi-space-4); z-index:2;
+        background: var(--simaksi-card);
+        border-radius: var(--simaksi-radius-control);
+        padding: var(--simaksi-space-2) var(--simaksi-space-3);
+        box-shadow: var(--simaksi-shadow);
+        line-height: var(--simaksi-lh-heading);
     }
-    .landing-visual-rating .stars{ color:#f59e0b; font-size:.72rem; letter-spacing:1px; display:block; }
-    .landing-visual-rating .label{ font-size:.74rem; font-weight:700; color:var(--simaksi-text); display:block; }
-
-    .landing-visual-caption{
-        position:absolute; left:1.1rem; right:1.1rem; bottom:1.1rem;
-        z-index:1;
-    }
+    .landing-visual-rating .stars{ color: var(--simaksi-warning-text); font-size: var(--simaksi-fs-xs); display:flex; gap:2px; }
+    .landing-visual-rating .label{ font-size: var(--simaksi-fs-xs); font-weight:700; color:var(--simaksi-text); display:block; margin-top:2px; }
+    .landing-visual-caption{ position:absolute; left:var(--simaksi-space-4); right:var(--simaksi-space-4); bottom:var(--simaksi-space-4); z-index:1; }
     .landing-visual-chip{
-        display:inline-flex; align-items:center; gap:.4rem;
-        background: rgba(255,255,255,.94);
+        display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
+        background: var(--simaksi-card);
         color: var(--simaksi-text);
-        border-radius:999px;
-        padding:.4rem .8rem;
-        font-size:.76rem;
+        border-radius: var(--simaksi-radius-pill);
+        padding: var(--simaksi-space-1) var(--simaksi-space-3);
+        font-size: var(--simaksi-fs-xs);
         font-weight:700;
-        margin:.2rem .3rem .2rem 0;
-        box-shadow: 0 4px 10px rgba(15,23,42,.12);
+        margin: var(--simaksi-space-1) var(--simaksi-space-1) var(--simaksi-space-1) 0;
     }
-    .landing-visual-chip i{ color: var(--simaksi-primary); font-size:.72rem; }
+    .landing-visual-chip i{ color: var(--simaksi-primary); }
 
     @media (max-width: 991.98px){
-        .landing-hero-region{ padding: 1.5rem .9rem 2rem; border-radius:26px; }
-        .landing-hero-wrap{ padding: 2rem 1.4rem; border-radius:22px; }
-        .landing-hero-title{ font-size: clamp(1.65rem, 6vw, 2.15rem); }
-        .landing-visual-card{ max-height: 300px; aspect-ratio: 16/10; margin-top: 1.75rem; }
+        .landing-hero-region{ padding: var(--simaksi-space-6) var(--simaksi-space-4); }
+        .landing-visual-card{ max-height: 296px; aspect-ratio: 16/10; margin-top: var(--simaksi-space-6); }
     }
 
     /* ---------- Section heading ---------- */
-    .landing-eyebrow{ color: var(--simaksi-primary); font-weight:700; font-size:.8rem; letter-spacing:.04em; text-transform:uppercase; }
-    .landing-section-title{ font-size: clamp(1.4rem, 2.4vw, 1.9rem); font-weight:800; letter-spacing:-.01em; margin-top:.35rem; }
-    .landing-section-sub{ color: var(--simaksi-muted); font-size:.96rem; max-width: 56ch; }
+    .landing-eyebrow{ color: var(--simaksi-primary); font-weight:700; font-size: var(--simaksi-fs-xs); letter-spacing:.04em; text-transform:uppercase; }
+    .landing-section-title{ font-size: clamp(var(--simaksi-fs-lg), 2.4vw, var(--simaksi-fs-xl)); font-weight:800; line-height: var(--simaksi-lh-heading); letter-spacing:-.01em; margin-top: var(--simaksi-space-1); }
+    .landing-section-sub{ color: var(--simaksi-muted); font-size: var(--simaksi-fs-base); max-width: 56ch; }
+    .landing-link{ color: var(--simaksi-primary); font-size: var(--simaksi-fs-sm); display:inline-flex; align-items:center; min-height: var(--simaksi-touch); }
+    .landing-link:hover{ color: var(--simaksi-accent); text-decoration: underline !important; }
+
+    /* ---------- Shared card surface for landing blocks ---------- */
+    .landing-stat-card,
+    .landing-feature-card,
+    .landing-gunung-card,
+    .landing-step-card{
+        background: var(--simaksi-card);
+        border: 1px solid var(--simaksi-border);
+        border-radius: var(--simaksi-radius-card);
+        box-shadow: var(--simaksi-shadow);
+        height:100%;
+        transition: border-color .15s ease;
+    }
+    .landing-gunung-card:hover{ border-color: var(--simaksi-primary); }
 
     /* ---------- Stats ---------- */
-    .landing-stat-card{
-        background: var(--simaksi-card);
-        border:1px solid var(--simaksi-border);
-        border-radius: 20px;
-        padding: 1.8rem 1.4rem;
-        text-align:center;
-        transition: transform .2s ease, box-shadow .2s ease;
-    }
-    .landing-stat-card:hover{ transform: translateY(-4px); box-shadow: 0 16px 34px rgba(15,23,42,.07); }
+    .landing-stat-card{ padding: var(--simaksi-space-6) var(--simaksi-space-4); text-align:center; }
     .landing-stat-icon{
-        width:52px; height:52px; border-radius:50%;
+        width:48px; height:48px; border-radius:50%;
         display:flex; align-items:center; justify-content:center;
-        background: var(--simaksi-primary-soft); color: var(--simaksi-primary);
-        font-size:1.05rem; margin: 0 auto .9rem;
+        background: var(--simaksi-primary-soft); color: var(--simaksi-accent);
+        font-size: var(--simaksi-fs-base); margin: 0 auto var(--simaksi-space-3);
     }
-    .landing-stat-value{ font-size:1.9rem; font-weight:800; color:var(--simaksi-text); letter-spacing:-.02em; }
-    .landing-stat-label{ font-size:.8rem; color:var(--simaksi-muted); font-weight:600; margin-top:.2rem; }
+    .landing-stat-value{ font-size: var(--simaksi-fs-2xl); font-weight:800; line-height: var(--simaksi-lh-heading); color:var(--simaksi-text); letter-spacing:-.02em; }
+    .landing-stat-label{ font-size: var(--simaksi-fs-sm); color:var(--simaksi-muted); font-weight:600; margin-top: var(--simaksi-space-1); }
 
     /* ---------- Feature card ---------- */
-    .landing-feature-card{
-        background:#fff;
-        border:1px solid var(--simaksi-border);
-        border-radius: 20px;
-        padding: 2rem 1.75rem;
-        height:100%;
-        box-shadow: 0 1px 2px rgba(16,24,20,.03);
-        transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-    }
-    .landing-feature-card:hover{
-        transform: translateY(-6px);
-        box-shadow: 0 20px 42px rgba(15,23,42,.09);
-        border-color: rgba(15,23,42,.04);
-    }
+    .landing-feature-card{ padding: var(--simaksi-space-6); }
     .landing-feature-icon{
-        width:56px; height:56px; border-radius:16px;
+        width:48px; height:48px; border-radius: var(--simaksi-radius-control);
         display:flex; align-items:center; justify-content:center;
-        background: var(--simaksi-primary-soft); color: var(--simaksi-primary);
-        font-size:1.35rem; margin-bottom: 1.15rem;
+        background: var(--simaksi-primary-soft); color: var(--simaksi-accent);
+        font-size: var(--simaksi-fs-lg); margin-bottom: var(--simaksi-space-4);
     }
-    .landing-feature-title{ font-weight:800; font-size:1.05rem; margin-bottom:.4rem; color:var(--simaksi-text); }
-    .landing-feature-desc{ color: var(--simaksi-muted); font-size:.92rem; line-height:1.7; margin-bottom:0; }
+    .landing-feature-title{ font-weight:800; font-size: var(--simaksi-fs-base); margin-bottom: var(--simaksi-space-2); color:var(--simaksi-text); }
+    .landing-feature-desc{ color: var(--simaksi-muted); font-size: var(--simaksi-fs-sm); line-height: var(--simaksi-lh-body); margin-bottom:0; }
 
     /* ---------- Gunung populer ---------- */
-    .landing-gunung-card{
-        border-radius:20px; overflow:hidden; display:block; text-decoration:none; color:inherit; height:100%;
-        border:1px solid var(--simaksi-border);
-        background:#fff;
-        box-shadow: 0 1px 2px rgba(16,24,20,.03);
-        transition: transform .22s ease, box-shadow .22s ease;
-    }
-    .landing-gunung-card:hover{ transform: translateY(-5px); box-shadow: 0 18px 36px rgba(15,23,42,.09); }
-    .landing-gunung-img-wrap{ overflow:hidden; height:170px; }
-    .landing-gunung-img{ height:170px; width:100%; object-fit:cover; display:block; transition: transform .5s ease; }
-    .landing-gunung-card:hover .landing-gunung-img{ transform: scale(1.06); }
-    .landing-gunung-body{ padding:1rem 1.1rem 1.2rem; }
-    .landing-gunung-name{ font-weight:700; color:var(--simaksi-text); margin-bottom:.15rem; }
-    .landing-gunung-meta{ font-size:.8rem; color:var(--simaksi-muted); font-weight:600; }
+    .landing-gunung-card{ overflow:hidden; display:block; text-decoration:none; color:inherit; }
+    .landing-gunung-img-wrap{ overflow:hidden; height:168px; }
+    .landing-gunung-img{ height:168px; width:100%; object-fit:cover; display:block; }
+    .landing-gunung-body{ padding: var(--simaksi-space-4); }
+    .landing-gunung-name{ font-weight:700; color:var(--simaksi-text); margin-bottom: var(--simaksi-space-1); }
+    .landing-gunung-meta{ font-size: var(--simaksi-fs-sm); color:var(--simaksi-muted); font-weight:600; }
 
     /* ---------- Cara mendaftar ---------- */
-    .landing-step-card{
-        position:relative; padding: 1.9rem 1.6rem 1.75rem;
-        background:#fff; border:1px solid var(--simaksi-border); border-radius:20px; height:100%;
-        transition: transform .22s ease, box-shadow .22s ease;
-    }
-    .landing-step-card:hover{ transform: translateY(-5px); box-shadow: 0 16px 32px rgba(15,23,42,.07); }
+    .landing-step-card{ position:relative; padding: var(--simaksi-space-6); }
     .landing-step-num{
-        width:36px; height:36px; border-radius:12px;
+        width:40px; height:40px; border-radius: var(--simaksi-radius-control);
         background: var(--simaksi-primary); color:#fff;
         display:flex; align-items:center; justify-content:center;
-        font-weight:800; font-size:.95rem;
-        margin-bottom: 1rem;
+        font-weight:800; font-size: var(--simaksi-fs-base);
+        margin-bottom: var(--simaksi-space-4);
     }
+    .landing-step-desc{ line-height: var(--simaksi-lh-body); font-size: var(--simaksi-fs-sm); }
 
     /* ---------- FAQ ---------- */
-    .landing-faq .accordion-item{ border:1px solid var(--simaksi-border); border-radius:16px !important; overflow:hidden; margin-bottom:.75rem; }
-    .landing-faq .accordion-button{ font-weight:700; font-size:.95rem; padding:1.1rem 1.3rem; color: var(--simaksi-text); }
-    .landing-faq .accordion-button:not(.collapsed){ background: var(--simaksi-primary-soft); color: var(--simaksi-primary); box-shadow:none; }
+    .landing-faq .accordion-item{ border:1px solid var(--simaksi-border); border-radius: var(--simaksi-radius-card) !important; overflow:hidden; margin-bottom: var(--simaksi-space-3); }
+    .landing-faq .accordion-button{ font-weight:700; font-size: var(--simaksi-fs-base); min-height: var(--simaksi-touch); padding: var(--simaksi-space-4) var(--simaksi-space-6); color: var(--simaksi-text); }
+    .landing-faq .accordion-button:not(.collapsed){ background: var(--simaksi-primary-soft); color: var(--simaksi-accent); box-shadow:none; }
     .landing-faq .accordion-button:focus{ box-shadow:none; }
-    .landing-faq .accordion-body{ padding: 0 1.3rem 1.2rem; color: var(--simaksi-muted); font-size:.9rem; line-height:1.7; }
+    .landing-faq .accordion-button:focus-visible{ outline: var(--simaksi-focus-ring); outline-offset:-3px; }
+    .landing-faq .accordion-body{ padding: var(--simaksi-space-4) var(--simaksi-space-6); color: var(--simaksi-muted); font-size: var(--simaksi-fs-sm); line-height: var(--simaksi-lh-body); }
 
-    /* ---------- CTA footer band ---------- */
+    /* ---------- CTA band ---------- */
     .landing-cta{
-        border-radius: 26px;
-        padding: 2.75rem 2rem;
+        border-radius: var(--simaksi-radius-modal);
+        padding: var(--simaksi-space-12) var(--simaksi-space-6);
         text-align:center;
-        background: linear-gradient(135deg, var(--simaksi-primary) 0%, #0a3322 100%);
+        background: var(--simaksi-accent);
         color:#fff;
     }
-    .landing-cta h2{ font-weight:800; font-size: clamp(1.4rem, 2.6vw, 2rem); margin-bottom:.6rem; }
-    .landing-cta p{ color: rgba(255,255,255,.82); max-width: 52ch; margin: 0 auto 1.6rem; }
-    .landing-cta .btn-light{
-        font-weight:700; border-radius:999px; padding:.75rem 1.6rem; color:#166534;
-        transition: transform .18s ease, box-shadow .18s ease;
-    }
-    .landing-cta .btn-light:hover{ transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0,0,0,.18); }
+    .landing-cta h2{ font-weight:800; font-size: var(--simaksi-fs-xl); margin-bottom: var(--simaksi-space-3); color:#fff; }
+    .landing-cta p{ color: rgba(255,255,255,.88); max-width: 52ch; margin: 0 auto var(--simaksi-space-6); }
+    .landing-cta .btn-light{ background:#fff; border-color:#fff; color: var(--simaksi-accent); }
+    .landing-cta .btn-light:hover{ background: var(--simaksi-bg); border-color: var(--simaksi-bg); color: var(--simaksi-accent); }
+    .landing-cta :focus-visible{ outline-color:#fff; }
+    @media (max-width: 575.98px){ .landing-cta{ padding: var(--simaksi-space-8) var(--simaksi-space-4); } }
 
     /* ---------- Landing footer (page-scoped) ---------- */
     .landing-footer-card{
-        background:#f8fafc;
+        background: var(--simaksi-card);
         border:1px solid var(--simaksi-border);
-        border-radius: 24px;
-        padding: 2.5rem 2rem 1.5rem;
+        border-radius: var(--simaksi-radius-card);
+        padding: var(--simaksi-space-8) var(--simaksi-space-6) var(--simaksi-space-6);
     }
-    .landing-footer-brand{
-        display:flex; align-items:center; gap:.55rem;
-        font-weight:800; font-size:1.1rem; color:var(--simaksi-text); margin-bottom:.7rem;
-    }
+    .landing-footer-brand{ display:flex; align-items:center; gap: var(--simaksi-space-2); font-weight:800; font-size: var(--simaksi-fs-lg); color:var(--simaksi-text); margin-bottom: var(--simaksi-space-3); }
     .landing-footer-brand i{ color: var(--simaksi-primary); }
-    .landing-footer-desc{ color: var(--simaksi-muted); font-size:.88rem; line-height:1.7; max-width: 32ch; }
-    .landing-footer-heading{
-        font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em;
-        color: var(--simaksi-text); margin-bottom:.9rem;
-    }
-    .landing-footer-links{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.6rem; }
-    .landing-footer-links a{ color: var(--simaksi-muted); text-decoration:none; font-size:.88rem; font-weight:600; transition: color .15s ease; }
-    .landing-footer-links a:hover{ color: var(--simaksi-primary); }
-    .landing-footer-bottom{
-        border-top:1px solid var(--simaksi-border);
-        margin-top: 2.1rem; padding-top: 1.25rem;
-        text-align:center; font-size:.8rem; color: var(--simaksi-muted);
-    }
+    .landing-footer-desc{ color: var(--simaksi-muted); font-size: var(--simaksi-fs-sm); line-height: var(--simaksi-lh-body); max-width: 32ch; }
+    .landing-footer-heading{ font-weight:700; font-size: var(--simaksi-fs-xs); text-transform:uppercase; letter-spacing:.05em; color: var(--simaksi-text); margin-bottom: var(--simaksi-space-2); }
+    .landing-footer-links{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; }
+    .landing-footer-links a{ display:inline-flex; align-items:center; min-height: var(--simaksi-touch); color: var(--simaksi-muted); text-decoration:none; font-size: var(--simaksi-fs-sm); font-weight:600; }
+    .landing-footer-links a:hover{ color: var(--simaksi-accent); text-decoration:underline; }
+    .landing-footer-links span{ display:inline-flex; align-items:center; min-height: var(--simaksi-touch); color: var(--simaksi-muted); font-size: var(--simaksi-fs-sm); font-weight:600; }
+    .landing-footer-bottom{ border-top:1px solid var(--simaksi-border); margin-top: var(--simaksi-space-6); padding-top: var(--simaksi-space-4); text-align:center; font-size: var(--simaksi-fs-sm); color: var(--simaksi-muted); }
 </style>
 
 <section class="landing-hero-region">
@@ -338,7 +254,7 @@
             <div class="col-12 col-lg-6">
                 <div class="landing-visual-card">
                     <div class="landing-visual-rating">
-                        <span class="stars">★★★★★</span>
+                        <span class="stars" role="img" aria-label="5 bintang"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></span>
                         <span class="label">Gunung Populer</span>
                     </div>
                     <img src="{{ asset('images/gunung/Gunung_semeru.jpg') }}" alt="Gunung Semeru">
@@ -427,7 +343,7 @@
             <div class="landing-eyebrow">Destinasi</div>
             <div class="landing-section-title">Gunung Populer</div>
         </div>
-        <a href="{{ route('gunung.index') }}" class="text-decoration-none fw-bold" style="color: var(--simaksi-primary); font-size:.9rem;">
+        <a href="{{ route('gunung.index') }}" class="text-decoration-none fw-bold landing-link">
             Lihat semua gunung <i class="fa fa-arrow-right ms-1"></i>
         </a>
     </div>
@@ -491,28 +407,28 @@
             <div class="landing-step-card">
                 <div class="landing-step-num">1</div>
                 <div class="fw-bold mb-1">Pilih Gunung</div>
-                <p class="text-muted mb-0" style="line-height:1.7;">Jelajahi daftar gunung dan pilih tujuan pendakian Anda.</p>
+                <p class="text-muted mb-0 landing-step-desc">Jelajahi daftar gunung dan pilih tujuan pendakian Anda.</p>
             </div>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
             <div class="landing-step-card">
                 <div class="landing-step-num">2</div>
                 <div class="fw-bold mb-1">Pilih Rute</div>
-                <p class="text-muted mb-0" style="line-height:1.7;">Lihat detail rute resmi yang tersedia untuk gunung tersebut.</p>
+                <p class="text-muted mb-0 landing-step-desc">Lihat detail rute resmi yang tersedia untuk gunung tersebut.</p>
             </div>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
             <div class="landing-step-card">
                 <div class="landing-step-num">3</div>
                 <div class="fw-bold mb-1">Isi SIMAKSI</div>
-                <p class="text-muted mb-0" style="line-height:1.7;">Lengkapi formulir pendaftaran dan data identitas dengan mudah.</p>
+                <p class="text-muted mb-0 landing-step-desc">Lengkapi formulir pendaftaran dan data identitas dengan mudah.</p>
             </div>
         </div>
         <div class="col-12 col-md-6 col-lg-3">
             <div class="landing-step-card">
                 <div class="landing-step-num">4</div>
                 <div class="fw-bold mb-1">Pantau Status</div>
-                <p class="text-muted mb-0" style="line-height:1.7;">Cek status pendaftaran langsung dari dashboard Anda.</p>
+                <p class="text-muted mb-0 landing-step-desc">Cek status pendaftaran langsung dari dashboard Anda.</p>
             </div>
         </div>
     </div>
@@ -596,15 +512,15 @@
             <div class="col-6 col-lg-2">
                 <div class="landing-footer-heading">Tentang</div>
                 <ul class="landing-footer-links">
-                    <li><a href="#">Tentang Kami</a></li>
+                    <li><a href="{{ route('tentang') }}">Tentang Kami</a></li>
                     <li><a href="{{ route('gunung.index') }}">Daftar Gunung</a></li>
                 </ul>
             </div>
             <div class="col-6 col-lg-2">
                 <div class="landing-footer-heading">Panduan</div>
                 <ul class="landing-footer-links">
-                    <li><a href="#">Cara Mendaftar</a></li>
-                    <li><a href="#">Keselamatan</a></li>
+                    <li><a href="{{ route('panduan') }}">Cara Mendaftar</a></li>
+                    <li><span>Keselamatan</span></li>
                 </ul>
             </div>
             <div class="col-6 col-lg-2">

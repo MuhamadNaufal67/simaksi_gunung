@@ -6,21 +6,17 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-12">
-            <h1 class="h3 mb-4 text-gray-800">Manajemen User</h1>
+            <h1 class="h3 mb-4 fw-bold">Manajemen User</h1>
         </div>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
 
     @if(session('error'))
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
-    <div class="card shadow mb-4">
+    <div class="card mb-4">
         <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">Daftar User</h6>
+            <h6 class="m-0 fw-bold">Daftar User</h6>
         </div>
         <div class="card-body">
             <div class="table-responsive">
@@ -48,10 +44,10 @@
                             </td>
                             <td>{{ $user->created_at->format('d/m/Y') }}</td>
                             <td>
-                                <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal{{ $user->id }}">
+                                <button class="btn btn-warning btn-sm me-1" data-bs-toggle="modal" data-bs-target="#editModal{{ $user->id }}">
                                     <i class="fas fa-edit"></i> Edit
                                 </button>
-                                <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display:inline;" data-confirm-message="Yakin ingin menghapus user ini?" data-confirm-title="Konfirmasi Hapus" data-confirm-ok="Ya, hapus" data-confirm-icon="warning">
+                                <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="d-inline" data-confirm-message="Yakin ingin menghapus user ini?" data-confirm-title="Konfirmasi Hapus" data-confirm-ok="Ya, hapus" data-confirm-icon="warning">
                                     @csrf @method('DELETE')
                                     <button class="btn btn-danger btn-sm" type="submit">
                                         <i class="fas fa-trash"></i> Hapus
@@ -72,16 +68,16 @@
                                         @csrf
                                         <div class="modal-body">
                                             <div class="form-group">
-                                                <label for="nama_lengkap{{ $user->id }}">Nama Lengkap</label>
+                                                <label for="nama_lengkap{{ $user->id }}" class="form-label">Nama Lengkap</label>
                                                 <input type="text" class="form-control" id="nama_lengkap{{ $user->id }}" name="nama_lengkap" value="{{ $user->nama_lengkap }}" data-validate="name" minlength="3" maxlength="100" required>
                                             </div>
                                             <div class="form-group">
-                                                <label for="email{{ $user->id }}">Email</label>
+                                                <label for="email{{ $user->id }}" class="form-label">Email</label>
                                                 <input type="email" class="form-control" id="email{{ $user->id }}" name="email" value="{{ $user->email }}" data-validate="email" maxlength="100" required>
                                             </div>
                                             <div class="form-group">
-                                                <label for="role{{ $user->id }}">Role</label>
-                                                <select class="form-control" id="role{{ $user->id }}" name="role" required>
+                                                <label for="role{{ $user->id }}" class="form-label">Role</label>
+                                                <select class="form-select" id="role{{ $user->id }}" name="role" required>
                                                     <option value="user" {{ $user->role == 'user' ? 'selected' : '' }}>User</option>
                                                     <option value="admin" {{ $user->role == 'admin' ? 'selected' : '' }}>Admin</option>
                                                 </select>
