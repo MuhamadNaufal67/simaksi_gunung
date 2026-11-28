@@ -1,0 +1,21 @@
+# Never upload secrets or local-only files to Vercel
+.env
+.env.*
+!.env.example
+*.pem
+private-key.pem
+temp_user_dump.php
+/test_*.php
+
+# Not needed at runtime
+/.git
+/.superpowers
+/_ref
+/docs
+/tests
+/node_modules
+/vendor
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*

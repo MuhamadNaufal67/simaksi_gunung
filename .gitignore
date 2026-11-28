@@ -22,3 +22,10 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local/deploy-only files that must never be committed
+.env.local
+.vercel
+private-key.pem
+temp_user_dump.php
+/test_*.php

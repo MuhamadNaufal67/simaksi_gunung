@@ -21,6 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PREFIX
         );
 
+        // Server-to-server webhook from the peminjaman service; it carries no
+        // CSRF token and is authenticated by its HMAC signature instead.
+        $middleware->validateCsrfTokens(except: ['webhooks/peminjaman-status']);
+
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'is_admin' => \App\Http\Middleware\IsAdmin::class,
