@@ -47,7 +47,7 @@
                     <p><strong>Jenis Identitas:</strong> {{ $pendaftaran->jenis_identitas ?? 'Belum diisi' }}</p>
                     <p><strong>No Identitas:</strong> {{ $pendaftaran->no_identitas ?? 'Belum diisi' }}</p>
                     @if($pendaftaran->foto_identitas)
-                        <p><strong>Foto Identitas:</strong> <a href="{{ asset('storage/' . $pendaftaran->foto_identitas) }}" target="_blank">Lihat Foto</a></p>
+                        <p><strong>Foto Identitas:</strong> <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pendaftaran->foto_identitas) }}" target="_blank">Lihat Foto</a></p>
                     @endif
 
                     <hr>

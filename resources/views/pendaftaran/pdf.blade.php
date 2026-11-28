@@ -75,7 +75,7 @@
       <th>Foto Identitas</th>
       <td>
         @if($pendaftaran->foto_identitas)
-          <img src="{{ public_path('storage/' . $pendaftaran->foto_identitas) }}" alt="Foto Identitas">
+          <img src="{{ \App\Support\IdentityPhoto::dataUri($pendaftaran->foto_identitas) }}" alt="Foto Identitas">
         @else
           <em>Tidak ada</em>
         @endif
