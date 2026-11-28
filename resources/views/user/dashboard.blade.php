@@ -172,7 +172,7 @@
   <div class="dash-hero">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative">
       <div>
-        <div class="greeting">Selamat datang, {{ Auth::user()->name ?? 'Pendaki' }} 👋</div>
+        <div class="greeting">Selamat datang, {{ Auth::user()->name ?? 'Pendaki' }} <i class="fa fa-hand" aria-hidden="true"></i></div>
         <p class="subtitle">Kelola pendaftaran, pantau status, dan jelajahi gunung populer.</p>
       </div>
       <a href="{{ route('pendaftaran.create') }}" class="btn btn-hero fw-bold">

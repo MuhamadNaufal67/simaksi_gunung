@@ -14,7 +14,7 @@
             <span class="mx-2">/</span>
             <span class="fw-semibold">Tambah Pendaftaran</span>
         </div>
-        <h1 class="fw-bold">📝 Tambah Pendaftaran</h1>
+        <h1 class="fw-bold"><i class="fa fa-file-pen simaksi-icon me-2" aria-hidden="true"></i>Tambah Pendaftaran</h1>
         <p class="mb-0">Lengkapi data pendakian, anggota, dan persetujuan dalam satu alur.</p>
     </div>
 
@@ -193,7 +193,7 @@
                             </div>
                             <div class="col-12 col-md-4 text-md-end">
                                 <div class="simaksi-total-amount">
-                                    💳 Total Pembayaran: Rp<span id="totalBiayaKeseluruhan">0</span>
+                                    <i class="fa fa-credit-card me-2" aria-hidden="true"></i>Total Pembayaran: Rp<span id="totalBiayaKeseluruhan">0</span>
                                 </div>
                             </div>
                         </div>
@@ -1187,7 +1187,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <div class="modal-content">
             <div class="modal-header pay-modal-header">
                 <div class="pay-modal-title-wrap">
-                    <span class="pay-modal-icon">💳</span>
+                    <i class="fa fa-credit-card pay-modal-icon" aria-hidden="true"></i>
                     <h5 class="modal-title pay-modal-title" id="modalPembayaranLabel">Pembayaran SIMAKSI</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
@@ -1195,50 +1195,50 @@ document.addEventListener("DOMContentLoaded", function () {
 
             <div class="modal-body pay-modal-body">
                 <div class="pay-greeting">
-                    <p class="pay-greeting-text">Halo, <strong>{{ Auth::user()->name }}</strong> 👋</p>
+                    <p class="pay-greeting-text">Halo, <strong>{{ Auth::user()->name }}</strong> <i class="fa fa-hand simaksi-icon" aria-hidden="true"></i></p>
                     <p class="pay-greeting-hint">Silakan cek detail pembayaran Anda di bawah ini</p>
                 </div>
 
                 <div class="pay-summary">
                     <div class="pay-row">
-                        <span class="pay-label"><span class="pay-label-icon">🏔️</span> Gunung</span>
+                        <span class="pay-label"><i class="fa fa-mountain pay-label-icon" aria-hidden="true"></i> Gunung</span>
                         <span id="modalGunung" class="pay-value"></span>
                     </div>
                     <div class="pay-row">
-                        <span class="pay-label"><span class="pay-label-icon">🚶</span> Rute</span>
+                        <span class="pay-label"><i class="fa fa-route pay-label-icon" aria-hidden="true"></i> Rute</span>
                         <span id="modalRute" class="pay-value"></span>
                     </div>
                     <div class="pay-row">
-                        <span class="pay-label"><span class="pay-label-icon">📅</span> Tanggal Pendakian</span>
+                        <span class="pay-label"><i class="fa fa-calendar pay-label-icon" aria-hidden="true"></i> Tanggal Pendakian</span>
                         <span id="modalTanggal" class="pay-value"></span>
                     </div>
                     <div class="pay-row">
-                        <span class="pay-label"><span class="pay-label-icon">💰</span> Biaya SIMAKSI</span>
+                        <span class="pay-label"><i class="fa fa-money-bill pay-label-icon" aria-hidden="true"></i> Biaya SIMAKSI</span>
                         <span id="modalBiayaSimaksi" class="pay-value"></span>
                     </div>
 
                     <div id="modalBiayaAlatContainer" style="display:none; padding:12px 0; border-bottom:1px solid #d4edda;">
                         <div class="pay-row border-0 p-0">
-                            <span class="pay-label"><span class="pay-label-icon">🛠️</span> Biaya Peminjaman Alat</span>
+                            <span class="pay-label"><i class="fa fa-toolbox pay-label-icon" aria-hidden="true"></i> Biaya Peminjaman Alat</span>
                             <span id="modalBiayaAlat" class="pay-value"></span>
                         </div>
                         <div id="modalAlatDetail" class="pay-alat-detail"></div>
                     </div>
 
                     <div class="pay-total-row">
-                        <span class="pay-total-label"><span class="pay-label-icon">💰</span> Total Bayar</span>
+                        <span class="pay-total-label"><i class="fa fa-money-bill pay-label-icon" aria-hidden="true"></i> Total Bayar</span>
                         <span class="pay-total-value">Rp<span id="modalTotal"></span></span>
                     </div>
                 </div>
 
                 <div class="pay-actions">
                     <button type="button" id="btnBayarSekarang" class="btn btn-success w-100 pay-btn">
-                        <span class="pay-btn-icon">💳</span><span>Bayar Sekarang</span>
+                        <i class="fa fa-credit-card pay-btn-icon" aria-hidden="true"></i><span>Bayar Sekarang</span>
                     </button>
                 </div>
 
                 <div class="pay-secure">
-                    <p class="pay-secure-text"><span class="pay-secure-icon">🔒</span> Pembayaran aman dan terenkripsi</p>
+                    <p class="pay-secure-text"><i class="fa fa-lock pay-secure-icon" aria-hidden="true"></i> Pembayaran aman dan terenkripsi</p>
                 </div>
             </div>
         </div>

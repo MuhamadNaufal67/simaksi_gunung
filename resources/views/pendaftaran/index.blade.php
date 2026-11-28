@@ -15,7 +15,7 @@
             <span class="mx-2">/</span>
             <span class="fw-semibold">Pendaftaran</span>
         </div>
-        <h1 class="fw-bold">📋 Pendaftaran Anda</h1>
+        <h1 class="fw-bold"><i class="fa fa-clipboard-list simaksi-icon me-2" aria-hidden="true"></i>Pendaftaran Anda</h1>
         <p>Kelola dan pantau status pendaftaran pendakian Anda.</p>
     </div>
 
