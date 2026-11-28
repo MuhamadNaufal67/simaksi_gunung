@@ -6,18 +6,18 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-12">
-            <h1 class="h3 mb-4 text-gray-800">Detail Pendaftaran</h1>
+            <h1 class="h3 mb-4 fw-bold">Detail Pendaftaran</h1>
             <a href="{{ route('admin.pendaftaran.index') }}" class="btn btn-secondary mb-3">
-                <i class="fas fa-arrow-left"></i> Kembali
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Kembali
             </a>
         </div>
     </div>
 
     <div class="row">
         <div class="col-md-8">
-            <div class="card shadow mb-4">
+            <div class="card mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Informasi Pendaftaran</h6>
+                    <h6 class="m-0 fw-bold">Informasi Pendaftaran</h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -80,31 +80,31 @@
                     @if($pendaftaran->gunung && $pendaftaran->gunung->latitude && $pendaftaran->gunung->longitude)
                         <hr>
                         <h6>Lokasi Gunung</h6>
-                        <div id="map" style="width:100%;height:300px;border:1px solid #ddd;border-radius:6px;"></div>
+                        <div id="map" class="w-100 simaksi-map simaksi-map-compact"></div>
                     @endif
                 </div>
             </div>
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow mb-4">
+            <div class="card mb-4">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Aksi</h6>
+                    <h6 class="m-0 fw-bold">Aksi</h6>
                 </div>
                 <div class="card-body">
                     <form action="{{ route('admin.pendaftaran.update-status', $pendaftaran) }}" method="POST" data-confirm-message="Simpan perubahan status pendaftaran ini?" data-confirm-title="Konfirmasi Status" data-confirm-ok="Ya, simpan">
                         @csrf
                         @method('PATCH')
                         <div class="form-group mb-3">
-                            <label for="status">Ubah Status Persetujuan</label>
-                            <select class="form-control" id="status" name="status" required>
+                            <label for="status" class="form-label">Ubah Status Persetujuan</label>
+                            <select class="form-select" id="status" name="status" required>
                                 <option value="menunggu" {{ $pendaftaran->status == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
                                 <option value="disetujui" {{ $pendaftaran->status == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
                                 <option value="ditolak" {{ $pendaftaran->status == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
                             </select>
                         </div>
 
-                        <button type="submit" class="btn btn-primary btn-block">Simpan Perubahan</button>
+                        <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
                     </form>
                 </div>
             </div>

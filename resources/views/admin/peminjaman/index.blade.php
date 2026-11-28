@@ -11,10 +11,10 @@
                 <div class="card-body bg-gradient-primary text-white rounded-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h1 class="h3 mb-1 fw-bold">🛠️ Status Peminjaman Alat</h1>
+                            <h1 class="h3 mb-1 fw-bold"><i class="fa fa-tools me-2" aria-hidden="true"></i>Status Peminjaman Alat</h1>
                             <p class="mb-0 opacity-75">Pantau status peminjaman alat pendakian dari Sistem Peminjaman Alat</p>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="d-flex gap-2 admin-actions">
                             <a href="{{ rtrim((string) config('services.peminjaman_api.base_url'), '/') }}/admin/login" target="_blank" class="btn btn-light btn-lg rounded-pill shadow-sm">
                                 <i class="fas fa-external-link-alt me-2"></i>Buka Sistem Peminjaman
                             </a>
@@ -28,18 +28,6 @@
         </div>
     </div>
 
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            </div>
-        </div>
-    @endif
-
     <!-- Statistics Cards -->
     <div class="row mb-4">
         <div class="col-xl-3 col-md-6 mb-3">
@@ -47,7 +35,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-info bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile simaksi-icon-tile--info" aria-hidden="true">
                                 <i class="fas fa-tools text-info fs-4"></i>
                             </div>
                         </div>
@@ -64,7 +52,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-warning bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile simaksi-icon-tile--warning" aria-hidden="true">
                                 <i class="fas fa-clock text-warning fs-4"></i>
                             </div>
                         </div>
@@ -81,7 +69,7 @@
                 <div class="card-body">
                     <div class="d-flex align-items-center">
                         <div class="flex-shrink-0">
-                            <div class="bg-success bg-opacity-10 p-3 rounded-3">
+                            <div class="simaksi-icon-tile simaksi-icon-tile--success" aria-hidden="true">
                                 <i class="fas fa-check-circle text-success fs-4"></i>
                             </div>
                         </div>
@@ -95,9 +83,9 @@
         </div>
         <div class="col-xl-3 col-md-6 mb-3">
             <div class="card border-0 shadow-sm h-100">
-                <div class="d-flex align-items-center">
+                <div class="card-body d-flex align-items-center">
                     <div class="flex-shrink-0">
-                        <div class="bg-danger bg-opacity-10 p-3 rounded-3">
+                        <div class="simaksi-icon-tile simaksi-icon-tile--danger" aria-hidden="true">
                             <i class="fas fa-times-circle text-danger fs-4"></i>
                         </div>
                     </div>
@@ -115,7 +103,7 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white border-0 py-3">
-                    <h5 class="mb-0 fw-bold text-dark">📊 Daftar Peminjaman Alat</h5>
+                    <h5 class="mb-0 fw-bold text-dark"><i class="fa fa-table simaksi-icon me-2" aria-hidden="true"></i>Daftar Peminjaman Alat</h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -187,7 +175,7 @@
                                             @endif
                                         </td>
                                         <td class="py-3">
-                                            <div class="d-flex gap-2">
+                                            <div class="d-flex gap-2 admin-actions">
                                                 <button class="btn btn-info btn-sm rounded-pill px-3"
                                                         onclick="showDetailModal({{ $peminjaman->id }})">
                                                     <i class="fas fa-eye me-1"></i>Lihat
@@ -233,61 +221,7 @@
     </div>
 </div>
 
-<style>
-.bg-gradient-success {
-    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-}
-
-.avatar {
-    width: 40px;
-    height: 40px;
-}
-
-.table-hover tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.025);
-}
-
-.card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-}
-
-.btn {
-    transition: all 0.2s ease;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-}
-
-@media (max-width: 768px) {
-    .container-fluid {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-
-    .table-responsive {
-        border-radius: 0.375rem;
-    }
-
-    .card-body {
-        padding: 1rem;
-    }
-
-    .d-flex.gap-2 {
-        flex-direction: column;
-        gap: 0.5rem !important;
-    }
-
-    .btn {
-        width: 100%;
-    }
-}
-</style>
+{{-- Page overrides removed: cards, buttons, selects and tables use partials/simaksi-tokens + admin layout --}}
 
 <script>
 function showDetailModal(peminjamanId) {

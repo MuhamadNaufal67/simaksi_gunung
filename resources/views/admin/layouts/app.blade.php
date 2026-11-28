@@ -321,6 +321,16 @@
         .stat-label{ font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); font-weight:600; }
         .stat-value{ font-size:var(--simaksi-fs-xl); font-weight:800; color:var(--simaksi-text); line-height:var(--simaksi-lh-heading); }
 
+        /* Admin page helpers (replace inline style="" in admin views) */
+        .admin-form-page{ max-width:768px; }
+        .admin-thumb{ width:80px; height:60px; object-fit:cover; border-radius:var(--simaksi-radius-control); border:1px solid var(--simaksi-border); background:var(--simaksi-bg); display:flex; align-items:center; justify-content:center; color:var(--simaksi-muted); }
+        .admin-status-select{ width:auto; min-width:120px; }
+        .avatar{ width:40px; height:40px; flex-shrink:0; }
+        @media (max-width: 767.98px){
+            .admin-actions{ flex-direction:column; align-items:stretch; gap:var(--simaksi-space-2) !important; }
+            .admin-actions .btn, .admin-actions form{ width:100%; }
+        }
+
     </style>
 </head>
 <body>

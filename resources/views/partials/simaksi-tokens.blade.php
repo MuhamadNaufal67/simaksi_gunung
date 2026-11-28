@@ -128,6 +128,13 @@
     .card-footer{background:transparent; border-top:1px solid var(--simaksi-border); padding:var(--simaksi-space-4) var(--simaksi-space-6);}
     .card-simaksi{background:var(--simaksi-card); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card); box-shadow:var(--simaksi-shadow); transition:border-color .15s ease;}
     .card-simaksi:hover{border-color:var(--simaksi-primary);}
+    /* one elevation level, even when markup adds Bootstrap shadow utilities */
+    .card.shadow,.card.shadow-sm,.alert.shadow-sm{box-shadow:var(--simaksi-shadow) !important;}
+    /* header band used by admin pages (was undefined on some pages) */
+    .bg-gradient-primary{background:var(--simaksi-accent) !important; color:#fff;}
+    .bg-gradient-primary .opacity-75{opacity:1 !important; color:rgba(255,255,255,.88);}
+    .bg-gradient-primary :focus-visible{outline-color:#fff;}
+    .form-group{margin-bottom:var(--simaksi-space-4);}
     .modal-content{border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-modal); box-shadow:var(--simaksi-shadow);}
     .modal-header,.modal-footer{border-color:var(--simaksi-border);}
     @media (max-width: 575.98px){
@@ -236,6 +243,8 @@
     .badge.text-info{color:var(--simaksi-info-text) !important;}
     .badge.text-danger{color:var(--simaksi-danger-text) !important;}
     .badge.bg-secondary:not(.bg-opacity-10){background-color:var(--simaksi-muted) !important; color:#fff;}
+    /* solid yellow badge (also built by JS without text-dark): dark text, 10+:1 */
+    .badge.bg-warning:not(.bg-opacity-10){color:var(--simaksi-text) !important;}
     /* Bootstrap text utilities outside badges */
     .text-warning{color:var(--simaksi-warning-text) !important;}
     .text-info{color:var(--simaksi-info-text) !important;}
@@ -266,6 +275,7 @@
     .simaksi-cover{object-fit:cover;}
     .simaksi-map{height:420px; border-radius:var(--simaksi-radius-card); border:1px solid var(--simaksi-border);}
     @media (max-width: 575.98px){ .simaksi-map{height:320px;} }
+    .simaksi-map-compact{height:320px;}
     .simaksi-sticky{top:96px;}
     .simaksi-minw-card{min-width:min(256px, 100%);}
     .simaksi-measure{max-width:72ch;}

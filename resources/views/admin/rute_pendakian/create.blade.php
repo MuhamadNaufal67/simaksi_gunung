@@ -3,16 +3,18 @@
 @section('title', 'Tambah Rute Pendakian - Admin')
 
 @section('content')
-<div class="container mt-5">
-    <h2>➕ Tambah Rute Pendakian</h2>
-    <a href="{{ route('admin.rute-pendakian.index') }}" class="btn btn-secondary mb-3">⬅️ Kembali</a>
+<div class="admin-form-page">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+        <h1 class="h3 mb-0 fw-bold"><i class="fa fa-plus simaksi-icon me-2" aria-hidden="true"></i>Tambah Rute Pendakian</h1>
+        <a href="{{ route('admin.rute-pendakian.index') }}" class="btn btn-secondary"><i class="fa fa-arrow-left me-2" aria-hidden="true"></i>Kembali</a>
+    </div>
 
     <form action="{{ route('admin.rute-pendakian.store') }}" method="POST" class="card p-4 shadow-sm" data-confirm-message="Simpan data rute pendakian ini?" data-confirm-title="Konfirmasi Simpan" data-confirm-ok="Ya, simpan">
         @csrf
 
         <div class="mb-3">
             <label for="gunung_id" class="form-label fw-bold">Gunung</label>
-            <select name="gunung_id" id="gunung_id" class="form-control" required>
+            <select name="gunung_id" id="gunung_id" class="form-select" required>
                 <option value="">Pilih Gunung</option>
                 @foreach($gunungs as $gunung)
                     <option value="{{ $gunung->id_gunung }}" {{ old('gunung_id') == $gunung->id_gunung ? 'selected' : '' }}>
@@ -41,7 +43,7 @@
             @error('harga') <small class="text-danger">{{ $message }}</small> @enderror
         </div>
 
-        <button type="submit" class="btn btn-primary px-4">💾 Simpan</button>
+        <button type="submit" class="btn btn-primary px-4"><i class="fa fa-floppy-disk me-2" aria-hidden="true"></i>Simpan</button>
     </form>
 </div>
 @endsection

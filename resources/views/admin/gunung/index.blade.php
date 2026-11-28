@@ -14,7 +14,7 @@
 
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div>
-                <h1 class="h3 mb-1 fw-bold">🗻 Manajemen Data Gunung</h1>
+                <h1 class="h3 mb-1 fw-bold"><i class="fa fa-mountain simaksi-icon me-2" aria-hidden="true"></i>Manajemen Data Gunung</h1>
                 <p class="mb-0 text-muted">Kelola data gunung pendakian.</p>
             </div>
             <a href="{{ route('admin.gunung.create') }}" class="btn btn-simaksi-primary text-white">
@@ -23,19 +23,11 @@
         </div>
     </div>
 
-    {{-- Success Alert --}}
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    @endif
-
     {{-- Card Container --}}
     <div class="card-simaksi">
         <div class="card-header">
             <div class="d-flex align-items-center justify-content-between gap-2">
-                <div class="fw-bold"><i class="fas fa-mountain me-2" style="color:var(--admin-accent);"></i>Daftar Gunung</div>
+                <div class="fw-bold"><i class="fas fa-mountain me-2 simaksi-icon" aria-hidden="true"></i>Daftar Gunung</div>
             </div>
         </div>
 
@@ -58,7 +50,7 @@
                                 <td class="fw-semibold">{{ $loop->iteration }}</td>
                                 <td>
                                     @if($g->gambar)
-                                        <img src="{{ asset('images/gunung/' . $g->gambar) }}" alt="{{ $g->nama_gunung }}" width="80" height="60" class="rounded" style="object-fit:cover; border:1px solid var(--admin-border);" >
+                                        <img src="{{ asset('images/gunung/' . $g->gambar) }}" alt="{{ $g->nama_gunung }}" width="80" height="60" class="admin-thumb">
                                     @else
                                         <span class="text-muted">No Image</span>
                                     @endif
@@ -67,7 +59,7 @@
                                 <td class="text-muted">{{ $g->lokasi }}</td>
                                 <td>{{ $g->ketinggian }} mdpl</td>
                                 <td>
-                                    <div class="d-flex flex-wrap gap-2">
+                                    <div class="d-flex flex-wrap gap-2 admin-actions">
                                         <a href="{{ route('admin.gunung.edit', $g->id_gunung) }}" class="btn btn-outline-primary btn-sm">
                                             <i class="fas fa-pen me-1"></i>Edit
                                         </a>

@@ -13,7 +13,7 @@
 
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-            <h1 class="h3 mb-1 fw-bold">🗺️ Manajemen Rute Pendakian</h1>
+            <h1 class="h3 mb-1 fw-bold"><i class="fa fa-map simaksi-icon me-2" aria-hidden="true"></i>Manajemen Rute Pendakian</h1>
             <p class="mb-0 text-muted">Kelola daftar rute pendakian.</p>
         </div>
 
@@ -23,18 +23,10 @@
     </div>
 </div>
 
-{{-- Success Alert --}}
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-    </div>
-@endif
-
 {{-- Table Card --}}
 <div class="card-simaksi">
     <div class="card-header">
-        <div class="fw-bold"><i class="fas fa-route me-2" style="color:var(--admin-accent);"></i>Daftar Rute</div>
+        <div class="fw-bold"><i class="fas fa-route me-2 simaksi-icon" aria-hidden="true"></i>Daftar Rute</div>
     </div>
 
     <div class="card-body">
@@ -56,7 +48,7 @@
                             <td class="fw-semibold">{{ $loop->iteration }}</td>
                             <td>
                                 @if($rute->gunung && $rute->gunung->gambar)
-                                    <img src="{{ asset('images/gunung/' . $rute->gunung->gambar) }}" alt="{{ $rute->gunung->nama_gunung }}" width="80" height="60" class="rounded" style="object-fit:cover;">
+                                    <img src="{{ asset('images/gunung/' . $rute->gunung->gambar) }}" alt="{{ $rute->gunung->nama_gunung }}" width="80" height="60" class="admin-thumb">
                                 @else
                                     <span class="text-muted">No Image</span>
                                 @endif
@@ -65,7 +57,7 @@
                             <td class="text-muted">{{ $rute->gunung->nama_gunung ?? 'N/A' }}</td>
                             <td class="fw-semibold">Rp {{ number_format($rute->harga, 0, ',', '.') }}</td>
                             <td>
-                                <div class="d-flex flex-wrap gap-2">
+                                <div class="d-flex flex-wrap gap-2 admin-actions">
                                     <a href="{{ route('admin.rute-pendakian.edit', $rute->id_rute) }}" class="btn btn-outline-primary btn-sm">
                                         <i class="fas fa-pen me-1"></i>Edit
                                     </a>
