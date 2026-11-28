@@ -280,6 +280,10 @@
     .simaksi-icon-tile--danger{background:var(--simaksi-danger-bg); color:var(--simaksi-danger-text);}
     .simaksi-avatar-40{width:40px; height:40px; flex-shrink:0; border-radius:50%; background:var(--simaksi-primary-soft); color:var(--simaksi-accent); display:flex; align-items:center; justify-content:center;}
     .simaksi-stat-value{font-size:var(--simaksi-fs-xl); font-weight:800; line-height:var(--simaksi-lh-heading); color:var(--simaksi-text);}
+    /* Long form: one outer card, section cards inside stay flat */
+    .simaksi-form-shell .card{box-shadow:none;}
+    .simaksi-form-shell .card-header{display:flex; align-items:center; min-height:56px;}
+    .simaksi-total-amount{font-size:var(--simaksi-fs-lg); font-weight:800; color:var(--simaksi-accent); line-height:var(--simaksi-lh-heading);}
     /* read-only value box that hosts a status badge */
     .simaksi-readonly-field{background:var(--simaksi-bg); min-height:48px;}
 

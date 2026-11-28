@@ -18,7 +18,7 @@
         <p class="mb-0">Lengkapi data pendakian, anggota, dan persetujuan dalam satu alur.</p>
     </div>
 
-    <div class="card card-simaksi" style="padding:0;">
+    <div class="card card-simaksi p-0 simaksi-form-shell">
         <form id="formPendaftaran" action="{{ route('pendaftaran.store') }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
 
@@ -30,16 +30,16 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-user-tie" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-user-tie simaksi-icon" aria-hidden="true"></i>
                             Informasi Pendaki
                         </div>
                     </div>
                     <div class="card-body">
                         {{-- Jika user datang dari tombol "Daftar SIMAKSI" (rute spesifik) --}}
                         <div class="mb-3">
-                            <label for="gunung_id">Gunung Tujuan</label>
+                            <label for="gunung_id" class="form-label">Gunung Tujuan</label>
                             @if(isset($gunung) && isset($rute))
-                                <input type="text" class="form-control" value="{{ $gunung->nama_gunung }}" readonly>
+                                <input type="text" class="form-control" aria-label="Gunung Tujuan" value="{{ $gunung->nama_gunung }}" readonly>
                                 <input type="hidden" name="gunung_id" value="{{ $gunung->id_gunung }}">
                             @else
                                 <select name="gunung_id" id="gunung_id" class="form-select" required>
@@ -52,9 +52,9 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="rute_pendakian_id">Rute Pendakian</label>
+                            <label for="rute_pendakian_id" class="form-label">Rute Pendakian</label>
                             @if(isset($gunung) && isset($rute))
-                                <input type="text" class="form-control" value="{{ $rute->nama_rute }}" readonly>
+                                <input type="text" class="form-control" aria-label="Rute Pendakian" value="{{ $rute->nama_rute }}" readonly>
                                 <input type="hidden" name="rute_pendakian_id" value="{{ $rute->id_rute }}">
                                 <input type="hidden" id="harga_raw" value="{{ $rute->harga }}">
                             @else
@@ -77,12 +77,12 @@
 
                         <div class="mb-3">
                             <label class="form-label">Upload Foto Identitas (KTP/SIM/KK)</label>
-                            <input type="file" name="foto_identitas" class="form-control" accept=".jpg,.jpeg,.png" data-validate="file" data-allowed-ext="jpg,jpeg,png" required>
+                            <input type="file" name="foto_identitas" class="form-control" aria-label="Upload Foto Identitas (KTP/SIM/KK)" accept=".jpg,.jpeg,.png" data-validate="file" data-allowed-ext="jpg,jpeg,png" required>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label class="form-label">Jenis Identitas</label>
+                                <label class="form-label" for="jenis_identitas">Jenis Identitas</label>
                                 <select name="jenis_identitas" id="jenis_identitas" class="form-select" data-identity-type-source='[name="no_identitas"]' required>
                                     <option value="">-- Pilih Jenis Identitas --</option>
                                     <option value="KTP">KTP</option>
@@ -92,14 +92,14 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Nomor Identitas</label>
-                                <input type="text" name="no_identitas" class="form-control" placeholder="Masukkan Nomor Identitas" data-validate="identity" data-identity-type-target="#jenis_identitas" maxlength="20" required>
+                                <input type="text" name="no_identitas" class="form-control" aria-label="Nomor Identitas" placeholder="Masukkan Nomor Identitas" data-validate="identity" data-identity-type-target="#jenis_identitas" maxlength="20" required>
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Jenis Kelamin Pendaki Utama</label>
-                                <select name="jenis_kelamin" class="form-select" required>
+                                <select name="jenis_kelamin" class="form-select" aria-label="Jenis Kelamin Pendaki Utama" required>
                                     <option value="">-- Pilih --</option>
                                     <option value="Laki-laki">Laki-laki</option>
                                     <option value="Perempuan">Perempuan</option>
@@ -107,7 +107,7 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">Usia Pendaki Utama</label>
-                                <input type="number" name="usia" class="form-control" min="1" max="100" data-validate="age" required>
+                                <input type="number" name="usia" class="form-control" aria-label="Usia Pendaki Utama" min="1" max="100" data-validate="age" required>
                             </div>
                         </div>
                     </div>
@@ -117,30 +117,30 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-route" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-route simaksi-icon" aria-hidden="true"></i>
                             Data Pendakian
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="row">
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Jumlah Pendaki</label>
+                                <label class="form-label" for="jumlah_pendaki">Jumlah Pendaki</label>
                                 <input type="number" name="jumlah_pendaki" id="jumlah_pendaki" class="form-control" min="1" max="100" value="1" data-validate="quantity" required>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Harga per Pendaki (Rp)</label>
+                                <label class="form-label" for="harga">Harga per Pendaki (Rp)</label>
                                 <input type="text" id="harga" readonly class="form-control"
                                     @if(isset($rute)) value="{{ number_format($rute->harga, 0, ',', '.') }}" @endif>
                             </div>
                             <div class="col-md-4 mb-3">
-                                <label class="form-label">Total Biaya (Rp)</label>
+                                <label class="form-label" for="total_biaya">Total Biaya (Rp)</label>
                                 <input type="text" id="total_biaya" readonly class="form-control"
                                     @if(isset($rute)) value="{{ number_format($rute->harga, 0, ',', '.') }}" @endif>
                             </div>
                         </div>
 
                         <div class="alert alert-info border-0 mt-3">
-                            <i class="fa fa-info-circle me-2"></i>
+                            <i class="fa fa-info-circle me-2" aria-hidden="true"></i>
                             Total akan dihitung otomatis berdasarkan jumlah pendaki dan rute.
                         </div>
                     </div>
@@ -150,7 +150,7 @@
                 <div class="card mb-4" id="anggotaContainer" style="display:none;">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-users" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-users simaksi-icon" aria-hidden="true"></i>
                             Anggota Pendakian
                         </div>
                     </div>
@@ -163,7 +163,7 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-toolbox" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-toolbox simaksi-icon" aria-hidden="true"></i>
                             Peminjaman Alat
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-receipt" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-receipt simaksi-icon" aria-hidden="true"></i>
                             Ringkasan Biaya
                         </div>
                     </div>
@@ -192,7 +192,7 @@
                                 <div class="small text-muted">(Biaya SIMAKSI + Biaya Peminjaman Alat)</div>
                             </div>
                             <div class="col-12 col-md-4 text-md-end">
-                                <div class="fw-bold" style="font-size:1.15rem; color:var(--simaksi-primary);">
+                                <div class="simaksi-total-amount">
                                     💳 Total Pembayaran: Rp<span id="totalBiayaKeseluruhan">0</span>
                                 </div>
                             </div>
@@ -204,13 +204,13 @@
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
                         <div class="d-flex align-items-center gap-2 fw-bold">
-                            <i class="fa fa-circle-check" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-circle-check simaksi-icon" aria-hidden="true"></i>
                             Persetujuan
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="alert alert-warning border-0">
-                            <i class="fa fa-triangle-exclamation me-2"></i>
+                            <i class="fa fa-triangle-exclamation me-2" aria-hidden="true"></i>
                             Pastikan semua data anggota benar sebelum menyimpan & bayar.
                         </div>
 
