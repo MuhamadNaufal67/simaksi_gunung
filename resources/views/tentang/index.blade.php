@@ -109,7 +109,7 @@
             </div>
             <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                 <div class="card-simaksi p-4 h-100 text-center">
-                    <img src="{{ asset('images/alsel.jpg') }}" alt="Muhamad Alsel Ashrori" class="rounded-circle simaksi-avatar-96">
+                    <img src="{{ asset('images/Alsel.jpg') }}" alt="Muhamad Alsel Ashrori" class="rounded-circle simaksi-avatar-96">
                     <div class="fw-bold mt-3">Muhamad Alsel Ashrori</div>
                     <div class="text-muted simaksi-fs-sm">UI/UX Designer</div>
                 </div>
