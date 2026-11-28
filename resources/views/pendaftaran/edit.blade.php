@@ -39,7 +39,7 @@
                 <div class="card-header">
                     <div class="d-flex align-items-center justify-content-between gap-2">
                         <div>
-                            <i class="fa fa-circle-info me-2" style="color:var(--simaksi-primary);"></i>
+                            <i class="fa fa-circle-info me-2 simaksi-icon" aria-hidden="true"></i>
                             Detail Pendaftaran
                         </div>
                         <span class="badge bg-primary bg-opacity-10 text-success border border-success border-opacity-25">
@@ -50,50 +50,50 @@
 
                 <div class="card-body">
                     <div class="mb-4">
-                        <h5 class="fw-bold mb-3"><i class="fa fa-mountain me-2" style="color:var(--simaksi-primary);"></i>Informasi Gunung</h5>
+                        <h5 class="fw-bold mb-3"><i class="fa fa-mountain me-2 simaksi-icon" aria-hidden="true"></i>Informasi Gunung</h5>
 
                         <div class="mb-3">
                             <label class="form-label">Gunung</label>
-                            <input type="text" class="form-control" value="{{ $gunung->nama_gunung ?? '-' }}" readonly>
+                            <input type="text" class="form-control" aria-label="Gunung" value="{{ $gunung->nama_gunung ?? '-' }}" readonly>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label">Rute</label>
-                            <input type="text" class="form-control" value="{{ $rute->nama_rute ?? '-' }}" readonly>
+                            <input type="text" class="form-control" aria-label="Rute" value="{{ $rute->nama_rute ?? '-' }}" readonly>
                         </div>
 
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">Tanggal Naik</label>
-                                <input type="date" class="form-control" value="{{ $pendaftaran->tanggal_pendakian }}" readonly>
+                                <input type="date" class="form-control" aria-label="Tanggal Naik" value="{{ $pendaftaran->tanggal_pendakian }}" readonly>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Tanggal Turun</label>
-                                <input type="date" class="form-control" value="{{ $pendaftaran->tanggal_turun }}" readonly>
+                                <input type="date" class="form-control" aria-label="Tanggal Turun" value="{{ $pendaftaran->tanggal_turun }}" readonly>
                             </div>
                         </div>
 
                         <div class="mt-3">
                             <label class="form-label">Jumlah Pendaki</label>
-                            <input type="number" class="form-control" value="{{ $pendaftaran->jumlah_pendaki }}" readonly>
+                            <input type="number" class="form-control" aria-label="Jumlah Pendaki" value="{{ $pendaftaran->jumlah_pendaki }}" readonly>
                         </div>
                     </div>
 
                     <div class="mb-4">
-                        <h5 class="fw-bold mb-3"><i class="fa fa-user me-2" style="color:var(--simaksi-primary);"></i>Informasi Pendaki</h5>
+                        <h5 class="fw-bold mb-3"><i class="fa fa-user me-2 simaksi-icon" aria-hidden="true"></i>Informasi Pendaki</h5>
 
                         <div class="mb-3">
                             <label class="form-label">User</label>
-                            <input type="text" class="form-control" value="{{ $user->nama_lengkap ?? $user->name ?? '-' }}" readonly>
+                            <input type="text" class="form-control" aria-label="User" value="{{ $user->nama_lengkap ?? $user->name ?? '-' }}" readonly>
                         </div>
                     </div>
 
                     <div class="mb-4">
-                        <h5 class="fw-bold mb-3"><i class="fa fa-credit-card me-2" style="color:var(--simaksi-primary);"></i>Informasi Pembayaran</h5>
+                        <h5 class="fw-bold mb-3"><i class="fa fa-credit-card me-2 simaksi-icon" aria-hidden="true"></i>Informasi Pembayaran</h5>
 
                         <div class="mb-3">
                             <label class="form-label">Status Pendaftaran</label>
-                            <div class="form-control d-flex align-items-center" style="background:#f8fbf9; min-height:52px;">
+                            <div class="form-control d-flex align-items-center simaksi-readonly-field">
                                 @if(in_array($statusValue, ['approved', 'disetujui']))
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
                                         <i class="fa fa-check me-1"></i>{{ $statusLabel }}
@@ -117,7 +117,7 @@
 
                         <div class="mb-3">
                             <label class="form-label">Status Pembayaran</label>
-                            <div class="form-control d-flex align-items-center" style="background:#f8fbf9; min-height:52px;">
+                            <div class="form-control d-flex align-items-center simaksi-readonly-field">
                                 @if($paymentValue === 'lunas')
                                     <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
                                         <i class="fa fa-wallet me-1"></i>{{ $paymentLabel }}
@@ -149,7 +149,7 @@
         <div class="col-12 col-lg-5">
             <div class="card-simaksi">
                 <div class="card-header">
-                    <div class="fw-bold"><i class="fa fa-bolt me-2" style="color:var(--simaksi-primary);"></i>Status</div>
+                    <div class="fw-bold"><i class="fa fa-bolt me-2 simaksi-icon" aria-hidden="true"></i>Status</div>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
@@ -179,7 +179,7 @@
                     </div>
 
                     <div class="mt-4">
-                        <div class="fw-bold mb-3"><i class="fa fa-diagram-project me-2" style="color:var(--simaksi-primary);"></i>Timeline Status</div>
+                        <div class="fw-bold mb-3"><i class="fa fa-diagram-project me-2 simaksi-icon" aria-hidden="true"></i>Timeline Status</div>
                         <div class="timeline">
                             <div class="timeline-item {{ in_array($statusValue, ['pending', 'menunggu']) ? 'is-current' : (in_array($statusValue, ['approved', 'disetujui', 'rejected', 'ditolak', 'dibatalkan', 'selesai']) ? 'is-done' : '') }}">
                                 <div class="timeline-marker"><i class="fa fa-clock"></i></div>
