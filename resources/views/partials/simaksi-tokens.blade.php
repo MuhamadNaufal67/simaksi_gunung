@@ -105,6 +105,13 @@
     h5{font-size:var(--simaksi-fs-base);}
     h6{font-size:var(--simaksi-fs-sm);}
     small,.small{font-size:var(--simaksi-fs-sm);}
+    .h1,.h2,.h3,.h4,.h5,.h6{line-height:var(--simaksi-lh-heading);}
+    .h1{font-size:var(--simaksi-fs-2xl);}
+    .h2{font-size:var(--simaksi-fs-xl);}
+    .h3,.h4{font-size:var(--simaksi-fs-lg);}
+    .h5{font-size:var(--simaksi-fs-base);}
+    .h6{font-size:var(--simaksi-fs-sm);}
+    hr{border-color:var(--simaksi-border); opacity:1;}
 
     /* ===== Accessibility ===== */
     :focus-visible{outline:var(--simaksi-focus-ring); outline-offset:2px;}
@@ -138,6 +145,8 @@
         transition:background-color .15s ease, border-color .15s ease, color .15s ease;
     }
     .btn.text-start{justify-content:flex-start;}
+    /* Buttons are controls: one radius everywhere, even when markup adds rounded-* utilities */
+    .btn.rounded-3,.btn.rounded-4,.btn.rounded-pill{border-radius:var(--simaksi-radius-control) !important;}
     .btn-sm{min-height:var(--simaksi-touch); padding:var(--simaksi-space-2) var(--simaksi-space-3); font-size:var(--simaksi-fs-sm); border-radius:var(--simaksi-radius-control);}
     .btn-lg{min-height:48px; padding:var(--simaksi-space-3) var(--simaksi-space-6); font-size:var(--simaksi-fs-base);}
     .btn-primary,.btn-success,.btn-simaksi-primary{background:var(--simaksi-primary); border:1px solid var(--simaksi-primary); color:#fff;}
@@ -241,6 +250,32 @@
     .page-heading h1{font-size:var(--simaksi-fs-xl); margin-bottom:var(--simaksi-space-1);}
     .page-heading p{color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); margin-bottom:0;}
     .empty-state{padding:var(--simaksi-space-12) var(--simaksi-space-4); text-align:center; color:var(--simaksi-muted);}
+
+    /* ===== Utilities shared by pages (replace inline style="" in markup) ===== */
+    .simaksi-icon{color:var(--simaksi-primary);}
+    .simaksi-fs-xs{font-size:var(--simaksi-fs-xs);}
+    .simaksi-fs-sm{font-size:var(--simaksi-fs-sm);}
+    .simaksi-fs-base{font-size:var(--simaksi-fs-base);}
+    .simaksi-text-relaxed{line-height:var(--simaksi-lh-body);}
+    .simaksi-media{background:var(--simaksi-bg); overflow:hidden;}
+    .simaksi-media-180{height:180px;}
+    .simaksi-media-320{height:320px;}
+    @media (max-width: 575.98px){ .simaksi-media-320{height:224px;} }
+    .simaksi-cover{object-fit:cover;}
+    .simaksi-map{height:420px; border-radius:var(--simaksi-radius-card); border:1px solid var(--simaksi-border);}
+    @media (max-width: 575.98px){ .simaksi-map{height:320px;} }
+    .simaksi-sticky{top:96px;}
+    .simaksi-minw-card{min-width:min(256px, 100%);}
+    .simaksi-measure{max-width:72ch;}
+    .simaksi-list{padding-left:var(--simaksi-space-6);}
+    .simaksi-avatar-96{width:96px; height:96px; object-fit:cover;}
+    /* Icon/number tile: accent on primary-soft (6.08:1) */
+    .simaksi-icon-tile{width:48px; height:48px; flex-shrink:0; border-radius:var(--simaksi-radius-control); background:var(--simaksi-primary-soft); color:var(--simaksi-accent); display:flex; align-items:center; justify-content:center; font-weight:800;}
+    .simaksi-soft-panel{background:var(--simaksi-bg); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card);}
+    /* Dark hero band on public pages: white text on accent (7.13:1) */
+    .simaksi-hero{background:var(--simaksi-accent); color:#fff; border:0;}
+    .simaksi-hero .text-white-50{color:rgba(255,255,255,.88) !important;}
+    .simaksi-hero :focus-visible{outline-color:#fff;}
 
     /* ===== SweetAlert2: buttons follow the palette (colors set in JS are overridden here) ===== */
     .swal2-popup{border-radius:var(--simaksi-radius-modal) !important; font-family:var(--simaksi-font) !important;}
