@@ -162,10 +162,16 @@
     /* ===== Forms ===== */
     .form-label{font-weight:600; font-size:var(--simaksi-fs-sm); color:var(--simaksi-text); margin-bottom:var(--simaksi-space-2);}
     .form-text{font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted);}
+    /* Input boundary must reach 3:1 (WCAG 1.4.11): muted mixed 85% with white
+       = #7b899c -> 3.56:1 on card, 3.37:1 on bg. Hex line is the fallback for
+       browsers without color-mix(). */
+    .form-control,.form-select,.input-group-text{
+        border:1px solid #7b899c;
+        border-color:color-mix(in srgb, var(--simaksi-muted) 85%, #fff);
+    }
     .form-control,.form-select{
         min-height:var(--simaksi-touch);
         padding:10px var(--simaksi-space-3);
-        border:1px solid var(--simaksi-border);
         border-radius:var(--simaksi-radius-control);
         font-size:var(--simaksi-fs-base);
         color:var(--simaksi-text);
@@ -174,12 +180,14 @@
     textarea.form-control{min-height:96px;}
     .form-control::placeholder{color:var(--simaksi-muted); opacity:1;}
     .form-control:focus,.form-select:focus{border-color:var(--simaksi-primary); box-shadow:0 0 0 3px var(--simaksi-primary-soft);}
+    /* Disabled: keep the 3:1 boundary, signal state with bg + muted text (4.51:1) */
+    .form-control:disabled,.form-select:disabled{background-color:var(--simaksi-bg); color:var(--simaksi-muted); opacity:1; cursor:not-allowed;}
     .form-control.is-invalid,.form-select.is-invalid{border-color:var(--simaksi-danger-text); box-shadow:0 0 0 3px rgba(185,28,28,.12);}
     .invalid-feedback,.invalid-feedback.dynamic-feedback{font-size:var(--simaksi-fs-sm); color:var(--simaksi-danger-text); margin-top:var(--simaksi-space-1);}
     .invalid-feedback.dynamic-feedback{display:block;}
     .form-check-input{border-color:var(--simaksi-muted);}
     .form-check-input:checked{background-color:var(--simaksi-primary); border-color:var(--simaksi-primary);}
-    .input-group-text{border:1px solid var(--simaksi-border); background:var(--simaksi-bg); color:var(--simaksi-muted); border-radius:var(--simaksi-radius-control);}
+    .input-group-text{background:var(--simaksi-bg); color:var(--simaksi-muted); border-radius:var(--simaksi-radius-control);}
 
     /* ===== Alerts / flash ===== */
     .alert{border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-control); font-size:var(--simaksi-fs-sm); padding:var(--simaksi-space-3) var(--simaksi-space-4);}
