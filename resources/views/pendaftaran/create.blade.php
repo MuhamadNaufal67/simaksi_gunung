@@ -1146,63 +1146,99 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 
 {{-- ===================== Payment Modal (keep ids used by JS) ===================== --}}
-<div class="modal fade" id="modalPembayaran" tabindex="-1" aria-labelledby="modalPembayaranLabel" aria-hidden="true">
+<style>
+    /* Payment modal — page-scoped, built on partials/simaksi-tokens.
+       #modalBiayaAlatContainer keeps its inline style: the script writes its style.display. */
+    .pay-modal .modal-content{ overflow:hidden; border:0; }
+    .pay-modal-header{ background:var(--simaksi-accent); border:0; padding:var(--simaksi-space-6) var(--simaksi-space-8); }
+    .pay-modal-header :focus-visible{ outline-color:#fff; }
+    .pay-modal-title-wrap{ display:flex; align-items:center; gap:var(--simaksi-space-3); }
+    .pay-modal-icon{ font-size:var(--simaksi-fs-xl); color:#fff; line-height:1; }
+    .pay-modal-title{ color:#fff; font-weight:700; margin:0; font-size:var(--simaksi-fs-xl); }
+    .pay-modal-body{ padding:var(--simaksi-space-8); }
+    .pay-greeting{ text-align:center; margin-bottom:var(--simaksi-space-6); }
+    .pay-greeting-text{ font-size:var(--simaksi-fs-base); margin:0; }
+    .pay-greeting-text strong{ color:var(--simaksi-accent); }
+    .pay-greeting-hint{ color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); margin:var(--simaksi-space-1) 0 0; }
+    .pay-summary{ background:var(--simaksi-bg); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card); padding:var(--simaksi-space-6); margin-bottom:var(--simaksi-space-6); }
+    .pay-row{ display:flex; justify-content:space-between; align-items:center; gap:var(--simaksi-space-3); padding:var(--simaksi-space-3) 0; border-bottom:1px solid var(--simaksi-border); }
+    .pay-label{ color:var(--simaksi-muted); font-weight:600; display:flex; align-items:center; gap:var(--simaksi-space-2); }
+    .pay-label-icon{ font-size:var(--simaksi-fs-base); color:var(--simaksi-primary); width:20px; text-align:center; }
+    .pay-value{ color:var(--simaksi-accent); font-weight:700; font-size:var(--simaksi-fs-base); text-align:right; }
+    .pay-alat-detail{ margin-top:var(--simaksi-space-3); padding:var(--simaksi-space-3); background:var(--simaksi-card); border-radius:var(--simaksi-radius-control); font-size:var(--simaksi-fs-sm); }
+    .pay-total-row{ display:flex; justify-content:space-between; align-items:center; gap:var(--simaksi-space-3); padding:var(--simaksi-space-4) 0 0; margin-top:var(--simaksi-space-2); }
+    .pay-total-label{ color:var(--simaksi-accent); font-weight:700; font-size:var(--simaksi-fs-lg); display:flex; align-items:center; gap:var(--simaksi-space-2); }
+    .pay-total-value{ color:var(--simaksi-accent); font-weight:800; font-size:var(--simaksi-fs-xl); }
+    .pay-actions{ display:flex; flex-direction:column; gap:var(--simaksi-space-3); }
+    .pay-btn{ min-height:48px; font-size:var(--simaksi-fs-base); gap:var(--simaksi-space-2); }
+    .pay-btn-icon{ font-size:var(--simaksi-fs-base); }
+    .pay-secure{ text-align:center; margin-top:var(--simaksi-space-6); }
+    .pay-secure-text{ color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); margin:0; }
+    .pay-secure-icon{ color:var(--simaksi-accent); }
+    @media (max-width: 575.98px){
+        .pay-modal-header{ padding:var(--simaksi-space-4); }
+        .pay-modal-body{ padding:var(--simaksi-space-4); }
+        .pay-summary{ padding:var(--simaksi-space-4); }
+        .pay-row, .pay-total-row{ flex-wrap:wrap; }
+    }
+</style>
+<div class="modal fade pay-modal" id="modalPembayaran" tabindex="-1" aria-labelledby="modalPembayaranLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content" style="border-radius:20px; overflow:hidden; border:none;">
-            <div class="modal-header" style="background: linear-gradient(135deg, #104734 0%, #228B22 100%); border:none; padding:24px 32px;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <span style="font-size:2rem;">💳</span>
-                    <h5 class="modal-title" id="modalPembayaranLabel" style="color:#fff; font-weight:700; margin:0; font-size:1.5rem;">Pembayaran SIMAKSI</h5>
+        <div class="modal-content">
+            <div class="modal-header pay-modal-header">
+                <div class="pay-modal-title-wrap">
+                    <span class="pay-modal-icon">💳</span>
+                    <h5 class="modal-title pay-modal-title" id="modalPembayaranLabel">Pembayaran SIMAKSI</h5>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
 
-            <div class="modal-body" style="padding:32px;">
-                <div style="text-align:center; margin-bottom:24px;">
-                    <p style="font-size:1.1rem; margin:0;">Halo, <strong style="color:#104734;">{{ Auth::user()->name }}</strong> 👋</p>
-                    <p style="color:#6c757d; font-size:0.9rem; margin-top:4px;">Silakan cek detail pembayaran Anda di bawah ini</p>
+            <div class="modal-body pay-modal-body">
+                <div class="pay-greeting">
+                    <p class="pay-greeting-text">Halo, <strong>{{ Auth::user()->name }}</strong> 👋</p>
+                    <p class="pay-greeting-hint">Silakan cek detail pembayaran Anda di bawah ini</p>
                 </div>
 
-                <div style="background: linear-gradient(135deg, #f8fffe 0%, #e8f5e9 100%); border-radius:16px; padding:24px; margin-bottom:24px; border:2px solid #c8e6c9;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">🏔️</span> Gunung</span>
-                        <span id="modalGunung" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                <div class="pay-summary">
+                    <div class="pay-row">
+                        <span class="pay-label"><span class="pay-label-icon">🏔️</span> Gunung</span>
+                        <span id="modalGunung" class="pay-value"></span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">🚶</span> Rute</span>
-                        <span id="modalRute" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                    <div class="pay-row">
+                        <span class="pay-label"><span class="pay-label-icon">🚶</span> Rute</span>
+                        <span id="modalRute" class="pay-value"></span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">📅</span> Tanggal Pendakian</span>
-                        <span id="modalTanggal" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                    <div class="pay-row">
+                        <span class="pay-label"><span class="pay-label-icon">📅</span> Tanggal Pendakian</span>
+                        <span id="modalTanggal" class="pay-value"></span>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">💰</span> Biaya SIMAKSI</span>
-                        <span id="modalBiayaSimaksi" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                    <div class="pay-row">
+                        <span class="pay-label"><span class="pay-label-icon">💰</span> Biaya SIMAKSI</span>
+                        <span id="modalBiayaSimaksi" class="pay-value"></span>
                     </div>
 
                     <div id="modalBiayaAlatContainer" style="display:none; padding:12px 0; border-bottom:1px solid #d4edda;">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="color:#6c757d; font-weight:600; display:flex; align-items:center; gap:8px;"><span style="font-size:1.2rem;">🛠️</span> Biaya Peminjaman Alat</span>
-                            <span id="modalBiayaAlat" style="color:#104734; font-weight:700; font-size:1.05rem;"></span>
+                        <div class="pay-row border-0 p-0">
+                            <span class="pay-label"><span class="pay-label-icon">🛠️</span> Biaya Peminjaman Alat</span>
+                            <span id="modalBiayaAlat" class="pay-value"></span>
                         </div>
-                        <div id="modalAlatDetail" style="margin-top:12px; padding:12px; background: rgba(255,255,255,0.7); border-radius:8px; font-size:0.9rem;"></div>
+                        <div id="modalAlatDetail" class="pay-alat-detail"></div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 0; margin-top:8px;">
-                        <span style="color:#104734; font-weight:700; font-size:1.2rem; display:flex; align-items:center; gap:8px;"><span style="font-size:1.4rem;">💰</span> Total Bayar</span>
-                        <span style="color:#28a745; font-weight:700; font-size:1.5rem;">Rp<span id="modalTotal"></span></span>
+                    <div class="pay-total-row">
+                        <span class="pay-total-label"><span class="pay-label-icon">💰</span> Total Bayar</span>
+                        <span class="pay-total-value">Rp<span id="modalTotal"></span></span>
                     </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:12px;">
-                    <button type="button" id="btnBayarSekarang" class="btn btn-success w-100" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); border:none; padding:16px; border-radius:12px; font-weight:700; font-size:1.1rem; display:flex; align-items:center; justify-content:center; gap:10px; transition:all 0.3s ease;">
-                        <span style="font-size:1.3rem;">💳</span><span>Bayar Sekarang</span>
+                <div class="pay-actions">
+                    <button type="button" id="btnBayarSekarang" class="btn btn-success w-100 pay-btn">
+                        <span class="pay-btn-icon">💳</span><span>Bayar Sekarang</span>
                     </button>
                 </div>
 
-                <div style="text-align:center; margin-top:20px;">
-                    <p style="color:#6c757d; font-size:0.85rem; margin:0;"><span style="color:#28a745;">🔒</span> Pembayaran aman dan terenkripsi</p>
+                <div class="pay-secure">
+                    <p class="pay-secure-text"><span class="pay-secure-icon">🔒</span> Pembayaran aman dan terenkripsi</p>
                 </div>
             </div>
         </div>
