@@ -45,6 +45,8 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/') . '/auth/google/callback'),
     ],
 
+    'integration_token' => env('INTEGRATION_TOKEN'),
+
     'peminjaman_api' => [
         'url' => rtrim((string) env('PEMINJAMAN_API_URL', ''), '/'),
         'base_url' => rtrim((string) env('PEMINJAMAN_BASE_URL', ''), '/'),

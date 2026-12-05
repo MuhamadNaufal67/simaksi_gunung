@@ -108,3 +108,18 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
 
 // Webhook Routes (no auth required for external systems)
 Route::post('/webhooks/peminjaman-status', [WebhookController::class, 'handlePeminjamanStatus'])->name('webhook.peminjaman-status');
+
+// Lookup of basic user data for the peminjaman service (server-to-server).
+// routes/api.php is not loaded by bootstrap/app.php, so it is registered here.
+// The user is looked up inside the closure (not via route-model binding) so the
+// token check runs first and an unauthenticated caller cannot probe user ids.
+Route::get('/api/integration/users/{id}', function (string $id) {
+    $user = \App\Models\User::findOrFail($id);
+
+    return response()->json([
+        'id' => $user->id,
+        'name' => $user->nama_lengkap,
+        'email' => $user->email,
+        'phone' => $user->no_telepon,
+    ]);
+})->whereNumber('id')->middleware(\App\Http\Middleware\IntegrationTokenMiddleware::class)->name('integration.users.show');
