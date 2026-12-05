@@ -9,14 +9,20 @@ class IntegrationTokenMiddleware
 {
     public function handle(Request $request, Closure $next)
     {
-        $authHeader = $request->header('Authorization');
-        $expected = 'Bearer ' . env('INTEGRATION_TOKEN');
+        $token = (string) config('services.integration_token');
 
-        if (!$authHeader || trim($authHeader) !== trim($expected)) {
+        // Refuse everything while no token is configured, so an empty
+        // "Bearer" header can never match.
+        if ($token === '') {
+            return response()->json(['message' => 'Unauthorized'], 401);
+        }
+
+        $header = trim((string) $request->header('Authorization'));
+
+        if (! hash_equals('Bearer '.$token, $header)) {
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
         return $next($request);
     }
 }
-
