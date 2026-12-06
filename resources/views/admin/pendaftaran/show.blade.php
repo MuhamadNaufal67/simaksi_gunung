@@ -3,112 +3,128 @@
 @section('title', 'Detail Pendaftaran - Admin')
 
 @section('content')
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-12">
-            <h1 class="h3 mb-4 text-gray-800">Detail Pendaftaran</h1>
-            <a href="{{ route('admin.pendaftaran.index') }}" class="btn btn-secondary mb-3">
-                <i class="fas fa-arrow-left"></i> Kembali
+<header class="page-heading">
+    <div class="page-heading-bar">
+        <div>
+            <span class="page-heading-eyebrow">Admin</span>
+            <h1>Detail Pendaftaran #{{ $pendaftaran->id_pendaftaran }}</h1>
+            <p>Periksa data pendaki, lalu setujui atau tolak pendaftaran.</p>
+        </div>
+        <div class="page-heading-actions">
+            <a href="{{ route('admin.pendaftaran.index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Kembali
             </a>
         </div>
     </div>
+</header>
 
-    <div class="row">
-        <div class="col-md-8">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Informasi Pendaftaran</h6>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <p><strong>ID Pendaftaran:</strong> {{ $pendaftaran->id_pendaftaran }}</p>
-                            <p><strong>User:</strong> {{ $pendaftaran->user->nama_lengkap }}</p>
-                            <p><strong>Email:</strong> {{ $pendaftaran->user->email }}</p>
-                            <p><strong>Gunung:</strong> {{ $pendaftaran->gunung->nama_gunung }}</p>
-                            <p><strong>Rute:</strong> {{ $pendaftaran->rutePendakian->nama_rute }}</p>
-                        </div>
-                        <div class="col-md-6">
-                            <p><strong>Tanggal Pendakian:</strong> {{ $pendaftaran->tanggal_pendakian }}</p>
-                            <p><strong>Tanggal Turun:</strong> {{ $pendaftaran->tanggal_turun }}</p>
-                            <p><strong>Jumlah Pendaki:</strong> {{ $pendaftaran->jumlah_pendaki }}</p>
-                            <p><strong>Status:</strong>
-                                <span class="badge badge-{{ $pendaftaran->status == 'disetujui' ? 'success' : ($pendaftaran->status == 'ditolak' ? 'danger' : 'warning') }}">
-                                    {{ ucfirst($pendaftaran->status) }}
-                                </span>
-                            </p>
-                            <p><strong>Status Pembayaran:</strong> {{ ucfirst($pendaftaran->status_pembayaran) }}</p>
-                        </div>
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <section class="card-simaksi" aria-labelledby="infoHeading">
+            <div class="card-header">
+                <h2 class="h5 mb-0 fw-bold" id="infoHeading">Informasi Pendaftaran</h2>
+            </div>
+            <div class="card-body">
+                <dl class="simaksi-dl">
+                    <dt>ID Pendaftaran</dt>
+                    <dd>#{{ $pendaftaran->id_pendaftaran }}</dd>
+                    <dt>User</dt>
+                    <dd>{{ $pendaftaran->user->nama_lengkap }}</dd>
+                    <dt>Email</dt>
+                    <dd>{{ $pendaftaran->user->email }}</dd>
+                    <dt>Gunung</dt>
+                    <dd>{{ $pendaftaran->gunung->nama_gunung }}</dd>
+                    <dt>Rute</dt>
+                    <dd>{{ $pendaftaran->rutePendakian->nama_rute }}</dd>
+                    <dt>Tanggal Pendakian</dt>
+                    <dd>{{ $pendaftaran->tanggal_pendakian }}</dd>
+                    <dt>Tanggal Turun</dt>
+                    <dd>{{ $pendaftaran->tanggal_turun }}</dd>
+                    <dt>Jumlah Pendaki</dt>
+                    <dd>{{ $pendaftaran->jumlah_pendaki }}</dd>
+                    <dt>Status</dt>
+                    <dd>
+                        <span class="badge badge-{{ $pendaftaran->status == 'disetujui' ? 'success' : ($pendaftaran->status == 'ditolak' ? 'danger' : 'warning') }}">
+                            {{ ucfirst($pendaftaran->status) }}
+                        </span>
+                    </dd>
+                    <dt>Status Pembayaran</dt>
+                    <dd>{{ ucfirst($pendaftaran->status_pembayaran) }}</dd>
+                </dl>
+
+                <hr class="my-4">
+                <h3 class="h6 fw-bold mb-3">Identitas Pendaki Utama</h3>
+                <dl class="simaksi-dl">
+                    <dt>Nama Lengkap</dt>
+                    <dd>{{ $pendaftaran->user->nama_lengkap }}</dd>
+                    <dt>Jenis Identitas</dt>
+                    <dd>{{ $pendaftaran->jenis_identitas ?? 'Belum diisi' }}</dd>
+                    <dt>No Identitas</dt>
+                    <dd>{{ $pendaftaran->no_identitas ?? 'Belum diisi' }}</dd>
+                    @if($pendaftaran->foto_identitas)
+                        <dt>Foto Identitas</dt>
+                        <dd><a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pendaftaran->foto_identitas) }}" target="_blank" rel="noopener">Lihat Foto</a></dd>
+                    @endif
+                </dl>
+
+                <hr class="my-4">
+                <h3 class="h6 fw-bold mb-3">Anggota Pendakian</h3>
+                @if($pendaftaran->anggotaPendakian->count() > 0)
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle table-stack">
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Jenis Identitas</th>
+                                    <th>No Identitas</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($pendaftaran->anggotaPendakian as $anggota)
+                                <tr>
+                                    <td data-label="Nama" class="text-break">{{ $anggota->nama_lengkap }}</td>
+                                    <td data-label="Jenis Identitas">{{ $anggota->jenis_identitas }}</td>
+                                    <td data-label="No Identitas" class="text-break">{{ $anggota->no_identitas }}</td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <p class="text-muted mb-0">Tidak ada anggota pendakian tambahan.</p>
+                @endif
+
+                @if($pendaftaran->gunung && $pendaftaran->gunung->latitude && $pendaftaran->gunung->longitude)
+                    <hr class="my-4">
+                    <h3 class="h6 fw-bold mb-3">Lokasi Gunung</h3>
+                    <div id="map" class="w-100 simaksi-map simaksi-map-compact"></div>
+                @endif
+            </div>
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <section class="card-simaksi sticky-lg-top simaksi-sticky" aria-labelledby="actionHeading">
+            <div class="card-header">
+                <h2 class="h5 mb-0 fw-bold" id="actionHeading">Aksi</h2>
+            </div>
+            <div class="card-body">
+                <form action="{{ route('admin.pendaftaran.update-status', $pendaftaran) }}" method="POST" data-confirm-message="Simpan perubahan status pendaftaran ini?" data-confirm-title="Konfirmasi Status" data-confirm-ok="Ya, simpan">
+                    @csrf
+                    @method('PATCH')
+                    <div class="mb-3">
+                        <label for="status" class="form-label fw-bold">Ubah Status Persetujuan</label>
+                        <select class="form-select" id="status" name="status" required>
+                            <option value="menunggu" {{ $pendaftaran->status == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
+                            <option value="disetujui" {{ $pendaftaran->status == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
+                            <option value="ditolak" {{ $pendaftaran->status == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                        </select>
                     </div>
 
-                    <hr>
-                    <h6>Identitas Pendaki Utama</h6>
-                    <p><strong>Nama Lengkap:</strong> {{ $pendaftaran->user->nama_lengkap }}</p>
-                    <p><strong>Jenis Identitas:</strong> {{ $pendaftaran->jenis_identitas ?? 'Belum diisi' }}</p>
-                    <p><strong>No Identitas:</strong> {{ $pendaftaran->no_identitas ?? 'Belum diisi' }}</p>
-                    @if($pendaftaran->foto_identitas)
-                        <p><strong>Foto Identitas:</strong> <a href="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($pendaftaran->foto_identitas) }}" target="_blank">Lihat Foto</a></p>
-                    @endif
-
-                    <hr>
-                    <h6>Anggota Pendakian</h6>
-                    @if($pendaftaran->anggotaPendakian->count() > 0)
-                        <div class="table-responsive">
-                            <table class="table table-sm">
-                                <thead>
-                                    <tr>
-                                        <th>Nama</th>
-                                        <th>Jenis Identitas</th>
-                                        <th>No Identitas</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($pendaftaran->anggotaPendakian as $anggota)
-                                    <tr>
-                                        <td>{{ $anggota->nama_lengkap }}</td>
-                                        <td>{{ $anggota->jenis_identitas }}</td>
-                                        <td>{{ $anggota->no_identitas }}</td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <p>Tidak ada anggota pendakian tambahan.</p>
-                    @endif
-                    
-                    @if($pendaftaran->gunung && $pendaftaran->gunung->latitude && $pendaftaran->gunung->longitude)
-                        <hr>
-                        <h6>Lokasi Gunung</h6>
-                        <div id="map" style="width:100%;height:300px;border:1px solid #ddd;border-radius:6px;"></div>
-                    @endif
-                </div>
+                    <button type="submit" class="btn btn-simaksi-primary w-100">Simpan Perubahan</button>
+                </form>
             </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Aksi</h6>
-                </div>
-                <div class="card-body">
-                    <form action="{{ route('admin.pendaftaran.update-status', $pendaftaran) }}" method="POST" data-confirm-message="Simpan perubahan status pendaftaran ini?" data-confirm-title="Konfirmasi Status" data-confirm-ok="Ya, simpan">
-                        @csrf
-                        @method('PATCH')
-                        <div class="form-group mb-3">
-                            <label for="status">Ubah Status Persetujuan</label>
-                            <select class="form-control" id="status" name="status" required>
-                                <option value="menunggu" {{ $pendaftaran->status == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
-                                <option value="disetujui" {{ $pendaftaran->status == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
-                                <option value="ditolak" {{ $pendaftaran->status == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
-                            </select>
-                        </div>
-
-                        <button type="submit" class="btn btn-primary btn-block">Simpan Perubahan</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 @endsection

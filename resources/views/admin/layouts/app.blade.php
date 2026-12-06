@@ -15,43 +15,48 @@
     <!-- SweetAlert2 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
+    @include('partials.simaksi-tokens')
+
     <style>
+        /* Admin chrome (sidebar, topbar, stat cards). Tokens and shared
+           components live in resources/views/partials/simaksi-tokens.blade.php. */
         :root{
-            --admin-bg:#f3f5f4;
-            --admin-sidebar-bg:#0b241a;
-            --admin-sidebar-bg-2:#0a2019;
-            --admin-accent:#15803d;
-            --admin-accent-soft:rgba(21,128,61,.16);
-            --admin-accent-hover:#166534;
-            --admin-card:#ffffff;
-            --admin-border:#e6e9e8;
-            --admin-text:#1c2521;
-            --admin-muted:#6b756f;
-            --admin-danger:#dc2626;
-            --admin-warning:#d97706;
-            --admin-info:#0284c7;
-            --admin-radius-lg:16px;
-            --admin-radius-md:12px;
-            --admin-radius-sm:10px;
-            --admin-shadow:0 1px 2px rgba(16,24,20,.04), 0 1px 8px rgba(16,24,20,.04);
-            --admin-shadow-md:0 4px 16px rgba(16,24,20,.06);
-            --sidebar-width:260px;
+            /* Aliases kept for existing admin pages: all map to the shared palette */
+            --admin-bg:var(--simaksi-bg);
+            --admin-sidebar-bg:var(--simaksi-sidebar);
+            --admin-sidebar-bg-2:var(--simaksi-sidebar);
+            --admin-accent:var(--simaksi-primary);
+            --admin-accent-soft:var(--simaksi-primary-soft);
+            --admin-accent-hover:var(--simaksi-accent);
+            --admin-card:var(--simaksi-card);
+            --admin-border:var(--simaksi-border);
+            --admin-text:var(--simaksi-text);
+            --admin-muted:var(--simaksi-muted);
+            --admin-danger:var(--simaksi-danger-text);
+            --admin-warning:var(--simaksi-warning-text);
+            --admin-info:var(--simaksi-info-text);
+            --admin-radius-lg:var(--simaksi-radius-card);
+            --admin-radius-md:var(--simaksi-radius-control);
+            --admin-radius-sm:var(--simaksi-radius-control);
+            --admin-shadow:var(--simaksi-shadow);
+            --admin-shadow-md:var(--simaksi-shadow);
+            --sidebar-width:264px;
             --topbar-height:64px;
         }
 
-        *{box-sizing:border-box;}
-
         html, body{height:100%;}
-
-        body{
-            background:var(--admin-bg);
-            color:var(--admin-text);
-            font-family:'Plus Jakarta Sans','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        h1,h2,h3,h4,h5,h6{font-weight:700; letter-spacing:-.01em;}
-
         a{ text-decoration:none; }
+
+        /* Skip link (same as layouts/main) and its focus target */
+        .skip-link{position:absolute; left:var(--simaksi-space-4); top:-100px; z-index:1100; background:var(--simaksi-card); color:var(--simaksi-accent); font-weight:700; padding:var(--simaksi-space-3) var(--simaksi-space-4); border-radius:var(--simaksi-radius-control); box-shadow:var(--simaksi-shadow-lg);}
+        .skip-link:focus{top:var(--simaksi-space-3);}
+        .admin-content-wrap:focus{outline:none;}
+
+        /* Admin tables are dense: compact buttons on desktop, full touch size on touch screens */
+        .btn-sm{min-height:var(--simaksi-touch-compact); padding:6px var(--simaksi-space-3);}
+        @media (pointer: coarse){
+            .btn-sm{min-height:var(--simaksi-touch);}
+        }
 
         /* ============================================================
            SHELL LAYOUT
@@ -68,7 +73,7 @@
         .admin-sidebar{
             width:var(--sidebar-width);
             flex-shrink:0;
-            background:linear-gradient(180deg,var(--admin-sidebar-bg),var(--admin-sidebar-bg-2));
+            background:var(--simaksi-sidebar);
             position:sticky;
             top:0;
             height:100vh;
@@ -78,109 +83,133 @@
             z-index:1040;
             border-right:1px solid rgba(255,255,255,.06);
         }
-        .admin-sidebar::-webkit-scrollbar{width:6px;}
-        .admin-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12); border-radius:6px;}
+        .admin-sidebar :focus-visible{outline-color:#ffffff;}
+        .admin-sidebar::-webkit-scrollbar{width:8px;}
+        .admin-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16); border-radius:var(--simaksi-radius-pill);}
 
         .sidebar-brand{
             display:flex;
             align-items:center;
-            gap:.65rem;
-            padding:1.1rem 1.25rem;
-            border-bottom:1px solid rgba(255,255,255,.07);
+            gap:var(--simaksi-space-3);
+            padding:var(--simaksi-space-4) var(--simaksi-space-6);
+            border-bottom:1px solid rgba(255,255,255,.08);
         }
         .sidebar-brand-icon{
-            width:38px;
-            height:38px;
-            border-radius:10px;
-            background:var(--admin-accent);
+            width:40px;
+            height:40px;
+            border-radius:var(--simaksi-radius-control);
+            background:var(--simaksi-primary);
             display:flex;
             align-items:center;
             justify-content:center;
             color:#fff;
-            font-size:1rem;
+            font-size:var(--simaksi-fs-base);
             flex-shrink:0;
-            box-shadow:0 4px 10px rgba(21,128,61,.4);
         }
-        .sidebar-brand-text{ line-height:1.2; }
-        .sidebar-brand-text .name{ color:#fff; font-weight:800; font-size:.98rem; display:block; }
-        .sidebar-brand-text .sub{ color:rgba(255,255,255,.45); font-size:.72rem; font-weight:500; }
+        .sidebar-brand-text{ line-height:var(--simaksi-lh-heading); }
+        .sidebar-brand-text .name{ color:#fff; font-weight:800; font-size:var(--simaksi-fs-base); display:block; }
+        .sidebar-brand-text .sub{ color:rgba(255,255,255,.72); font-size:var(--simaksi-fs-xs); font-weight:500; }
+        .sidebar-close-btn{
+            display:none;
+            margin-left:auto;
+            width:var(--simaksi-touch);
+            height:var(--simaksi-touch);
+            flex-shrink:0;
+            align-items:center;
+            justify-content:center;
+            border:1px solid rgba(255,255,255,.16);
+            border-radius:var(--simaksi-radius-control);
+            background:transparent;
+            color:#fff;
+        }
+        .sidebar-close-btn:hover{ background:rgba(255,255,255,.08); }
 
         .sidebar-nav{
-            padding:1rem .85rem;
+            padding:var(--simaksi-space-4) var(--simaksi-space-3);
             flex:1;
         }
         .sidebar-nav .nav-section-label{
-            color:rgba(255,255,255,.32);
-            font-size:.68rem;
+            color:rgba(255,255,255,.72);
+            font-size:var(--simaksi-fs-xs);
             font-weight:700;
             text-transform:uppercase;
             letter-spacing:.08em;
-            padding:.5rem .6rem .4rem;
+            padding:var(--simaksi-space-2) var(--simaksi-space-3);
         }
         .sidebar-nav .nav-link{
             display:flex;
             align-items:center;
-            gap:.75rem;
-            color:rgba(255,255,255,.68);
-            padding:.62rem .75rem;
-            border-radius:var(--admin-radius-sm);
+            gap:var(--simaksi-space-3);
+            min-height:var(--simaksi-touch);
+            color:rgba(255,255,255,.80);
+            padding:var(--simaksi-space-2) var(--simaksi-space-3);
+            border-radius:var(--simaksi-radius-control);
             font-weight:600;
-            font-size:.885rem;
-            margin-bottom:.15rem;
-            transition:background .16s ease, color .16s ease;
+            font-size:var(--simaksi-fs-sm);
+            margin-bottom:var(--simaksi-space-1);
+            transition:background-color .15s ease, color .15s ease;
         }
         .sidebar-nav .nav-link i{
-            width:18px;
+            width:20px;
             text-align:center;
-            font-size:.92rem;
+            font-size:var(--simaksi-fs-sm);
             flex-shrink:0;
-            opacity:.9;
         }
         .sidebar-nav .nav-link:hover{
-            background:rgba(255,255,255,.06);
+            background:rgba(255,255,255,.08);
             color:#fff;
         }
         .sidebar-nav .nav-link.active{
-            background:var(--admin-accent-soft);
+            background:var(--simaksi-primary);
             color:#fff;
-            box-shadow:inset 3px 0 0 var(--admin-accent);
         }
 
         .sidebar-footer{
-            padding:.85rem;
-            border-top:1px solid rgba(255,255,255,.07);
+            padding:var(--simaksi-space-3);
+            border-top:1px solid rgba(255,255,255,.08);
         }
         .sidebar-footer .btn{
-            background:rgba(255,255,255,.06);
-            color:rgba(255,255,255,.85);
-            border:1px solid rgba(255,255,255,.10);
+            background:rgba(255,255,255,.08);
+            color:#fff;
+            border:1px solid rgba(255,255,255,.16);
             font-weight:600;
-            font-size:.85rem;
         }
         .sidebar-footer .btn:hover{
-            background:rgba(255,255,255,.12);
+            background:var(--simaksi-danger-text);
+            border-color:var(--simaksi-danger-text);
             color:#fff;
         }
 
         /* Mobile sidebar off-canvas */
         @media (max-width: 991.98px){
+            /* Closed: off screen AND hidden, so its links leave the tab order and the
+               accessibility tree. visibility flips only after the slide-out ends. */
             .admin-sidebar{
                 position:fixed;
                 left:0;
                 top:0;
+                width:min(84vw, var(--sidebar-width));
+                height:100vh;
+                height:100dvh; /* visible viewport on iOS Safari, so Logout never hides under the toolbar */
+                visibility:hidden;
                 transform:translateX(-100%);
-                transition:transform .25s ease;
+                transition:transform .25s ease, visibility 0s linear .25s;
                 box-shadow:0 0 0 rgba(0,0,0,0);
             }
             .admin-sidebar.show{
+                visibility:visible;
                 transform:translateX(0);
+                transition:transform .25s ease, visibility 0s;
                 box-shadow:12px 0 32px rgba(0,0,0,.25);
             }
+            .sidebar-close-btn{ display:inline-flex; }
+            .sidebar-brand{ padding:var(--simaksi-space-3) var(--simaksi-space-3) var(--simaksi-space-3) var(--simaksi-space-4); }
+            body.admin-sidebar-open{ overflow:hidden; }
             .sidebar-backdrop{
                 display:none;
                 position:fixed;
                 inset:0;
-                background:rgba(10,20,16,.45);
+                background:rgba(11,36,26,.48);
                 z-index:1035;
             }
             .sidebar-backdrop.show{ display:block; }
@@ -199,33 +228,33 @@
         /* Topbar */
         .admin-topbar{
             height:var(--topbar-height);
-            background:#ffffff;
-            border-bottom:1px solid var(--admin-border);
-            box-shadow:0 1px 3px rgba(16,24,20,.03);
+            background:var(--simaksi-card);
+            border-bottom:1px solid var(--simaksi-border);
             position:sticky;
             top:0;
             z-index:1020;
             display:flex;
             align-items:center;
             justify-content:space-between;
-            padding:0 1.25rem;
-            gap:1rem;
+            padding:0 var(--simaksi-space-6);
+            gap:var(--simaksi-space-4);
         }
-        .topbar-left{ display:flex; align-items:center; gap:.85rem; min-width:0; }
+        .topbar-left{ display:flex; align-items:center; gap:var(--simaksi-space-3); min-width:0; }
         .sidebar-toggle-btn{
             display:none;
-            width:38px;
-            height:38px;
-            border-radius:var(--admin-radius-sm);
-            border:1px solid var(--admin-border);
-            background:#fff;
-            color:var(--admin-text);
+            width:var(--simaksi-touch);
+            height:var(--simaksi-touch);
+            border-radius:var(--simaksi-radius-control);
+            border:1px solid var(--simaksi-border);
+            background:var(--simaksi-card);
+            color:var(--simaksi-text);
             align-items:center;
             justify-content:center;
             flex-shrink:0;
         }
         @media (max-width: 991.98px){
             .sidebar-toggle-btn{ display:inline-flex; }
+            .admin-topbar{ padding:0 var(--simaksi-space-4); }
         }
         .breadcrumb-simaksi{
             display:flex;
@@ -233,250 +262,149 @@
             min-width:0;
         }
         .breadcrumb-simaksi .crumb-trail{
-            font-size:.72rem;
-            color:var(--admin-muted);
+            font-size:var(--simaksi-fs-xs);
+            color:var(--simaksi-muted);
             font-weight:600;
             text-transform:uppercase;
             letter-spacing:.05em;
         }
         .breadcrumb-simaksi .crumb-title{
-            font-size:1rem;
+            font-size:var(--simaksi-fs-base);
             font-weight:700;
-            color:var(--admin-text);
+            color:var(--simaksi-text);
             white-space:nowrap;
             overflow:hidden;
             text-overflow:ellipsis;
         }
 
-        .topbar-right{ display:flex; align-items:center; gap:.85rem; flex-shrink:0; }
+        .topbar-right{ display:flex; align-items:center; gap:var(--simaksi-space-3); flex-shrink:0; }
         .admin-user-pill{
             display:flex;
             align-items:center;
-            gap:.6rem;
-            padding:.35rem .6rem .35rem .35rem;
-            border-radius:999px;
-            border:1px solid var(--admin-border);
-            background:#fbfcfb;
+            gap:var(--simaksi-space-2);
+            min-height:var(--simaksi-touch);
+            padding:var(--simaksi-space-1) var(--simaksi-space-3) var(--simaksi-space-1) var(--simaksi-space-1);
+            border-radius:var(--simaksi-radius-pill);
+            border:1px solid var(--simaksi-border);
+            background:var(--simaksi-bg);
         }
         .admin-user-avatar{
-            width:34px;
-            height:34px;
+            width:32px;
+            height:32px;
             border-radius:50%;
-            background:var(--admin-accent-soft);
-            color:var(--admin-accent);
+            background:var(--simaksi-primary-soft);
+            color:var(--simaksi-accent);
             display:flex;
             align-items:center;
             justify-content:center;
             font-weight:800;
-            font-size:.85rem;
+            font-size:var(--simaksi-fs-sm);
             flex-shrink:0;
         }
-        .admin-user-meta{ line-height:1.15; }
-        .admin-user-meta .u-name{ font-size:.85rem; font-weight:700; color:var(--admin-text); display:block; }
-        .admin-user-meta .u-role{ font-size:.72rem; color:var(--admin-muted); }
+        .admin-user-meta{ line-height:var(--simaksi-lh-heading); }
+        .admin-user-meta .u-name{ font-size:var(--simaksi-fs-sm); font-weight:700; color:var(--simaksi-text); display:block; }
+        .admin-user-meta .u-role{ font-size:var(--simaksi-fs-xs); color:var(--simaksi-muted); }
 
         @media (max-width: 575.98px){
             .admin-user-meta{ display:none; }
+            .admin-user-pill{ padding:var(--simaksi-space-1); }
+            /* Compact topbar: title only */
+            .admin-topbar{ height:56px; }
+            .breadcrumb-simaksi .crumb-trail{ display:none; }
         }
 
         /* Content wrapper */
         .admin-content-wrap{
-            padding:1.75rem;
+            padding:var(--simaksi-space-8);
             max-width:1400px;
             width:100%;
         }
         @media (max-width: 767.98px){
-            .admin-content-wrap{ padding:1.1rem; }
+            .admin-content-wrap{ padding:var(--simaksi-space-4); }
         }
-
-        /* ============================================================
-           GLOBAL COMPONENT SYSTEM (applies across all admin pages)
-        ============================================================ */
-
-        /* Cards */
-        .card{
-            border:1px solid var(--admin-border);
-            border-radius:var(--admin-radius-lg);
-            box-shadow:var(--admin-shadow);
-        }
-        .card-header{
-            background:transparent;
-            border-bottom:1px solid var(--admin-border);
-            font-weight:700;
-            padding:1rem 1.25rem;
-        }
-        .card-body{ padding:1.25rem; }
-
-        /* Buttons */
-        .btn{
-            border-radius:var(--admin-radius-sm);
-            font-weight:600;
-            font-size:.875rem;
-            padding:.5rem 1rem;
-            transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;
-        }
-        .btn:hover{ transform:translateY(-1px); }
-        .btn-sm{ border-radius:8px; padding:.32rem .65rem; font-size:.8rem; }
-        .btn-primary{ background:var(--admin-accent); border-color:var(--admin-accent); }
-        .btn-primary:hover{ background:var(--admin-accent-hover); border-color:var(--admin-accent-hover); }
-        .btn-success{ background:var(--admin-accent); border-color:var(--admin-accent); }
-        .btn-success:hover{ background:var(--admin-accent-hover); border-color:var(--admin-accent-hover); }
-        .btn-outline-primary{ color:var(--admin-accent); border-color:var(--admin-accent); }
-        .btn-outline-primary:hover{ background:var(--admin-accent); border-color:var(--admin-accent); }
-        .btn-danger{ background:var(--admin-danger); border-color:var(--admin-danger); }
-        .btn-secondary{ background:#f1f3f2; border-color:var(--admin-border); color:var(--admin-text); }
-        .btn-secondary:hover{ background:#e7eae8; color:var(--admin-text); }
-
-        .btn-simaksi-primary{background:var(--admin-accent); border:0; font-weight:700; border-radius:var(--admin-radius-sm); color:#fff;}
-        .btn-simaksi-primary:hover{background:var(--admin-accent-hover); color:#fff;}
-        .btn-simaksi-secondary{background:var(--admin-accent-soft); color:var(--admin-accent); border:1px solid rgba(21,128,61,.25); font-weight:700; border-radius:var(--admin-radius-sm);}
-        .btn-simaksi-secondary:hover{background:rgba(21,128,61,.22);}
-
-        /* Forms */
-        .form-label{ font-weight:600; font-size:.85rem; color:var(--admin-text); margin-bottom:.4rem; }
-        .form-control, .form-select{
-            border-radius:var(--admin-radius-sm);
-            border:1px solid var(--admin-border);
-            padding:.55rem .8rem;
-            font-size:.9rem;
-            min-height:42px;
-        }
-        .form-control:focus, .form-select:focus{
-            border-color:var(--admin-accent);
-            box-shadow:0 0 0 3px var(--admin-accent-soft);
-        }
-        .form-control.is-invalid, .form-select.is-invalid{
-            border-color:#dc2626;
-            box-shadow:0 0 0 3px rgba(220,38,38,.12);
-        }
-        .invalid-feedback.dynamic-feedback{ display:block; font-size:.82rem; margin-top:.35rem; }
-        textarea.form-control{ min-height:auto; }
-
-        .alert{
-            border:1px solid transparent;
-            border-radius:var(--admin-radius-md);
-            font-size:.9rem;
-            padding:.85rem 1.1rem;
-        }
-        .alert-success{ background:#ecfdf3; color:#166534; border-color:#bbf0cf; }
-        .alert-danger{ background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
-        .alert-warning{ background:#fffbeb; color:#92400e; border-color:#fde68a; }
-        .alert-info{ background:#f0f9ff; color:#075985; border-color:#bae6fd; }
-
-        /* Tables */
-        .table{
-            margin-bottom:0;
-            font-size:.875rem;
-        }
-        .table thead th{
-            background:#fafbfa;
-            color:var(--admin-muted);
-            font-size:.72rem;
-            font-weight:700;
-            text-transform:uppercase;
-            letter-spacing:.04em;
-            border-bottom:1px solid var(--admin-border);
-            padding:.85rem 1rem;
-            white-space:nowrap;
-        }
-        .table tbody td{
-            padding:.85rem 1rem;
-            vertical-align:middle;
-            border-bottom:1px solid var(--admin-border);
-            color:var(--admin-text);
-        }
-        .table-striped tbody tr:nth-of-type(odd) td{
-            background:#fafcfb;
-        }
-        .table-hover tbody tr:hover td{
-            background:var(--admin-accent-soft);
-        }
-        .table-bordered, .table-bordered th, .table-bordered td{ border-color:var(--admin-border); }
-
-        /* Badges (Bootstrap 4-style class names used across admin views, restyled for BS5) */
-        .badge{ font-weight:700; border-radius:999px; padding:.4em .75em; font-size:.72rem; letter-spacing:.02em; }
-        .badge-primary{ background:var(--admin-accent-soft); color:var(--admin-accent); }
-        .badge-secondary{ background:#eef0ef; color:#4b544e; }
-        .badge-success{ background:#dcfce7; color:#15803d; }
-        .badge-danger{ background:#fee2e2; color:#b91c1c; }
-        .badge-warning{ background:#fef3c7; color:#92400e; }
-        .badge-info{ background:#e0f2fe; color:#075985; }
 
         /* Stat cards (used on dashboard) */
         .stat-card{
-            background:var(--admin-card);
-            border:1px solid var(--admin-border);
-            border-radius:var(--admin-radius-lg);
-            box-shadow:var(--admin-shadow);
-            padding:1.25rem;
+            background:var(--simaksi-card);
+            border:1px solid var(--simaksi-border);
+            border-radius:var(--simaksi-radius-card);
+            box-shadow:var(--simaksi-shadow);
+            padding:var(--simaksi-space-6);
             display:flex;
             align-items:center;
-            gap:1rem;
+            gap:var(--simaksi-space-4);
             height:100%;
-            transition:box-shadow .18s ease, transform .18s ease;
         }
-        .stat-card:hover{ box-shadow:var(--admin-shadow-md); transform:translateY(-2px); }
         .stat-icon{
             width:48px;
             height:48px;
-            border-radius:14px;
+            border-radius:var(--simaksi-radius-control);
             display:flex;
             align-items:center;
             justify-content:center;
-            font-size:1.1rem;
+            font-size:var(--simaksi-fs-lg);
             flex-shrink:0;
         }
-        .stat-icon-green{ background:#dcfce7; color:#15803d; }
-        .stat-icon-blue{ background:#dbeafe; color:#1d4ed8; }
-        .stat-icon-amber{ background:#fef3c7; color:#b45309; }
-        .stat-icon-sky{ background:#e0f2fe; color:#0369a1; }
-        .stat-icon-slate{ background:#e2e8f0; color:#334155; }
-        .stat-info{ min-width:0; display:flex; flex-direction:column; gap:.15rem; }
-        .stat-label{ font-size:.78rem; color:var(--admin-muted); font-weight:600; }
-        .stat-value{ font-size:1.5rem; font-weight:800; color:var(--admin-text); line-height:1.1; }
+        .stat-icon-green{ background:var(--simaksi-success-bg); color:var(--simaksi-success-text); }
+        .stat-icon-blue,
+        .stat-icon-sky{ background:var(--simaksi-info-bg); color:var(--simaksi-info-text); }
+        .stat-icon-amber{ background:var(--simaksi-warning-bg); color:var(--simaksi-warning-text); }
+        .stat-icon-slate{ background:var(--simaksi-bg); color:var(--simaksi-text); border:1px solid var(--simaksi-border); }
+        .stat-info{ min-width:0; display:flex; flex-direction:column; gap:var(--simaksi-space-1); }
+        .stat-label{ font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); font-weight:600; }
+        .stat-value{ font-size:var(--simaksi-fs-xl); font-weight:800; color:var(--simaksi-text); line-height:var(--simaksi-lh-heading); }
 
-        /* Page section title used inside content (optional helper) */
-        .page-heading{ margin-bottom:1.5rem; }
-        .page-heading h1{ font-size:1.35rem; margin-bottom:.15rem; }
-        .page-heading p{ color:var(--admin-muted); font-size:.88rem; margin-bottom:0; }
+        /* Admin page helpers (replace inline style="" in admin views) */
+        .admin-form-page{ max-width:768px; }
+        .admin-thumb{ width:80px; height:60px; object-fit:cover; border-radius:var(--simaksi-radius-control); border:1px solid var(--simaksi-border); background:var(--simaksi-bg); display:flex; align-items:center; justify-content:center; color:var(--simaksi-muted); }
+        .admin-status-select{ width:auto; min-width:120px; }
+        .avatar{ width:40px; height:40px; flex-shrink:0; }
+        @media (max-width: 767.98px){
+            .admin-actions{ flex-direction:column; align-items:stretch; gap:var(--simaksi-space-2) !important; }
+            .admin-actions .btn, .admin-actions form{ width:100%; }
+        }
 
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#admin-content">Lewati ke konten</a>
     <div class="admin-shell">
 
-        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
         <!-- ================= SIDEBAR ================= -->
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="sidebar-brand">
-                <div class="sidebar-brand-icon"><i class="fas fa-mountain"></i></div>
+                <div class="sidebar-brand-icon" aria-hidden="true"><i class="fas fa-mountain"></i></div>
                 <div class="sidebar-brand-text">
                     <span class="name">SIMAKSI</span>
                     <span class="sub">Admin Panel</span>
                 </div>
+                <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Tutup menu">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
 
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Menu admin">
                 <div class="nav-section-label">Menu Utama</div>
-                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                    <i class="fas fa-gauge-high"></i> Dashboard
+                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+                    <i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.gunung.*') ? 'active' : '' }}" href="{{ route('admin.gunung.index') }}">
-                    <i class="fas fa-mountain"></i> Manajemen Gunung
+                <a class="nav-link {{ request()->routeIs('admin.gunung.*') ? 'active' : '' }}" href="{{ route('admin.gunung.index') }}" @if(request()->routeIs('admin.gunung.*')) aria-current="page" @endif>
+                    <i class="fas fa-mountain" aria-hidden="true"></i> Manajemen Gunung
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.rute-pendakian.*') ? 'active' : '' }}" href="{{ route('admin.rute-pendakian.index') }}">
-                    <i class="fas fa-route"></i> Manajemen Rute
+                <a class="nav-link {{ request()->routeIs('admin.rute-pendakian.*') ? 'active' : '' }}" href="{{ route('admin.rute-pendakian.index') }}" @if(request()->routeIs('admin.rute-pendakian.*')) aria-current="page" @endif>
+                    <i class="fas fa-route" aria-hidden="true"></i> Manajemen Rute
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.pendaftaran.*') ? 'active' : '' }}" href="{{ route('admin.pendaftaran.index') }}">
-                    <i class="fas fa-clipboard-list"></i> Manajemen Pendaftaran
+                <a class="nav-link {{ request()->routeIs('admin.pendaftaran.*') ? 'active' : '' }}" href="{{ route('admin.pendaftaran.index') }}" @if(request()->routeIs('admin.pendaftaran.*')) aria-current="page" @endif>
+                    <i class="fas fa-clipboard-list" aria-hidden="true"></i> Manajemen Pendaftaran
                 </a>
                 {{-- Menu Manajemen Pembayaran dihilangkan sesuai permintaan --}}
                 {{-- <a class="nav-link" href="{{ route('admin.pembayaran.index') }}"><i class="fas fa-credit-card"></i> Manajemen Pembayaran</a> --}}
                 {{-- Menu Verifikasi Peminjaman dihilangkan sesuai permintaan --}}
                 {{-- <a class="nav-link" href="{{ route('admin.peminjaman.index') }}"><i class="fas fa-tools"></i> Verifikasi Peminjaman</a> --}}
-                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
-                    <i class="fas fa-users"></i> Manajemen User
+                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>
+                    <i class="fas fa-users" aria-hidden="true"></i> Manajemen User
                 </a>
                 {{-- Menu Kembali ke User dihilangkan sesuai permintaan --}}
                 {{-- <a class="nav-link" href="{{ route('dashboard') }}"><i class="fas fa-arrow-left"></i> Kembali ke User</a> --}}
@@ -486,7 +414,7 @@
                 <form method="POST" action="{{ route('logout') }}" data-confirm-message="Yakin ingin logout dari panel admin?" data-confirm-title="Konfirmasi Logout" data-confirm-ok="Ya, logout">
                     @csrf
                     <button type="submit" class="btn w-100 text-start">
-                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i> Logout
                     </button>
                 </form>
             </div>
@@ -498,8 +426,8 @@
             <!-- Topbar -->
             <header class="admin-topbar">
                 <div class="topbar-left">
-                    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="Buka menu">
-                        <i class="fas fa-bars"></i>
+                    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="Buka menu" aria-controls="adminSidebar" aria-expanded="false">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </button>
                     @php
                         $__pageTitle = trim(str_replace('- Admin', '', $__env->yieldContent('title', 'Dashboard')));
@@ -513,7 +441,7 @@
 
                 <div class="topbar-right">
                     <div class="admin-user-pill">
-                        <div class="admin-user-avatar">{{ strtoupper(substr(Auth::user()->nama_lengkap ?? 'A', 0, 1)) }}</div>
+                        <div class="admin-user-avatar" aria-hidden="true">{{ strtoupper(substr(Auth::user()->nama_lengkap ?? 'A', 0, 1)) }}</div>
                         <div class="admin-user-meta">
                             <span class="u-name">{{ Auth::user()->nama_lengkap }}</span>
                             <span class="u-role">Administrator</span>
@@ -523,18 +451,18 @@
             </header>
 
             <!-- Content -->
-            <main class="admin-content-wrap">
+            <main class="admin-content-wrap" id="admin-content" tabindex="-1">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
                 @if(session('error'))
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
@@ -572,23 +500,78 @@
     </script>
 
     <script>
-        // Sidebar toggle (mobile off-canvas)
+        // Sidebar toggle (mobile off-canvas): focus moves in on open and back to
+        // the toggle on close; Escape, the close button and the backdrop all close it.
         (function(){
             const sidebar = document.getElementById('adminSidebar');
             const toggleBtn = document.getElementById('sidebarToggleBtn');
+            const closeBtn = document.getElementById('sidebarCloseBtn');
             const backdrop = document.getElementById('sidebarBackdrop');
+            const pageBehind = document.querySelector('.admin-main');
+            if (!sidebar) return;
 
-            function openSidebar(){ sidebar.classList.add('show'); backdrop.classList.add('show'); }
-            function closeSidebar(){ sidebar.classList.remove('show'); backdrop.classList.remove('show'); }
+            function isOpen(){ return sidebar.classList.contains('show'); }
+
+            function openSidebar(){
+                sidebar.classList.add('show');
+                if (backdrop) backdrop.classList.add('show');
+                document.body.classList.add('admin-sidebar-open');
+                // the page under the backdrop leaves the tab order and the accessibility tree
+                if (pageBehind) pageBehind.inert = true;
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+                const firstLink = sidebar.querySelector('.nav-link');
+                if (firstLink) firstLink.focus();
+            }
+
+            function closeSidebar(returnFocus){
+                if (!isOpen()) return;
+                sidebar.classList.remove('show');
+                if (backdrop) backdrop.classList.remove('show');
+                document.body.classList.remove('admin-sidebar-open');
+                if (pageBehind) pageBehind.inert = false; // before focusing the toggle, which lives in it
+                if (toggleBtn){
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                    if (returnFocus) toggleBtn.focus();
+                }
+            }
 
             if (toggleBtn){
                 toggleBtn.addEventListener('click', function(){
-                    sidebar.classList.contains('show') ? closeSidebar() : openSidebar();
+                    isOpen() ? closeSidebar(true) : openSidebar();
                 });
             }
-            if (backdrop){
-                backdrop.addEventListener('click', closeSidebar);
-            }
+            if (closeBtn) closeBtn.addEventListener('click', function(){ closeSidebar(true); });
+            if (backdrop) backdrop.addEventListener('click', function(){ closeSidebar(true); });
+
+            document.addEventListener('keydown', function(e){
+                if (!isOpen()) return;
+                if (e.key === 'Escape'){
+                    closeSidebar(true);
+                    return;
+                }
+                // Keep Tab inside the open panel: the page behind is covered by the backdrop
+                if (e.key === 'Tab'){
+                    const items = Array.from(sidebar.querySelectorAll('a[href], button:not([disabled])'));
+                    if (!items.length) return;
+                    const first = items[0];
+                    const last = items[items.length - 1];
+                    if (e.shiftKey && document.activeElement === first){
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last){
+                        e.preventDefault();
+                        first.focus();
+                    } else if (!sidebar.contains(document.activeElement)){
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            });
+
+            // Growing past the breakpoint turns the panel into the static sidebar: drop open state
+            const desktop = window.matchMedia('(min-width: 992px)');
+            const onChange = function(){ if (desktop.matches) closeSidebar(false); };
+            desktop.addEventListener ? desktop.addEventListener('change', onChange) : desktop.addListener(onChange);
         })();
     </script>
     <script>
@@ -621,12 +604,14 @@
                 if (feedback) feedback.remove();
             }
 
-            function validateName(el) {
+            function validateName(el, typing) {
                 const raw = String(el.value || '');
                 const cleaned = raw.replace(/[^A-Za-z0-9\s'.,-]/g, '').replace(/\s{2,}/g, ' ');
-                if (cleaned !== raw) el.value = cleaned;
-                const value = normalizeSpaces(el.value);
-                el.value = value;
+                const value = normalizeSpaces(cleaned);
+                // While typing, keep the space just typed (trimming it made multi-word names impossible);
+                // the field is tidied fully on change (leaving the field) and on submit.
+                const shown = typing ? cleaned.replace(/^\s+/, '') : value;
+                if (shown !== raw) el.value = shown;
                 if (!value) return setInvalid(el, 'Field ini wajib diisi.'), false;
                 if (value.length < 3) return setInvalid(el, 'Minimal 3 karakter.'), false;
                 if (/^\d+$/.test(value)) return setInvalid(el, 'Tidak boleh hanya angka.'), false;
@@ -666,9 +651,9 @@
                 return true;
             }
 
-            function validateField(el) {
+            function validateField(el, typing = false) {
                 switch (el.dataset.validate) {
-                    case 'name': return validateName(el);
+                    case 'name': return validateName(el, typing);
                     case 'email': return validateEmail(el);
                     case 'price': return validateNumber(el, true, null);
                     case 'quantity': return validateNumber(el, false, null);
@@ -681,7 +666,7 @@
             document.addEventListener('input', function (e) {
                 const el = e.target;
                 if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
-                if (el.dataset.validate) validateField(el);
+                if (el.dataset.validate) validateField(el, true);
             });
 
             document.addEventListener('change', function (e) {

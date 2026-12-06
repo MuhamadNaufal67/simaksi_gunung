@@ -5,313 +5,164 @@
 @section('content')
 <div class="admin-page">
 
-    {{-- Breadcrumb + Page heading (tanpa ubah route/controller) --}}
-    <div class="mb-4">
-        <div class="breadcrumb-simaksi mb-2">
-            <span class="crumb-trail">Admin / Pendaftaran</span>
-            <span class="crumb-title">Manajemen Pendaftaran</span>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <header class="page-heading">
+        <div class="page-heading-bar">
             <div>
-                <h1 class="h3 mb-1 fw-bold">📋 Manajemen Pendaftaran</h1>
-                <p class="mb-0 text-muted">Kelola dan setujui pendaftaran pendakian</p>
+                <span class="page-heading-eyebrow">Admin</span>
+                <h1>Manajemen Pendaftaran</h1>
+                <p>Kelola dan setujui pendaftaran pendakian.</p>
             </div>
-            <div>
+            <div class="page-heading-actions">
                 <button class="btn btn-outline-primary" type="button" onclick="window.location.reload()">
-                    <i class="fas fa-sync-alt me-2"></i>Refresh
+                    <i class="fas fa-sync-alt me-2" aria-hidden="true"></i>Refresh
                 </button>
             </div>
         </div>
-    </div>
-
-
-    <!-- Success Alert -->
-    @if(session('success'))
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            </div>
-        </div>
-    @endif
+    </header>
 
     <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-primary bg-opacity-10 p-3 rounded-3">
-                                <i class="fas fa-clipboard-list text-primary fs-4"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Total Pendaftaran</h6>
-                            <h4 class="mb-0 fw-bold">{{ $pendaftarans->count() }}</h4>
-                        </div>
-                    </div>
+    <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-blue" aria-hidden="true"><i class="fas fa-clipboard-list"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Pendaftaran</span>
+                    <span class="stat-value">{{ $pendaftarans->count() }}</span>
                 </div>
             </div>
         </div>
-        <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-warning bg-opacity-10 p-3 rounded-3">
-                                <i class="fas fa-clock text-warning fs-4"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Menunggu Persetujuan</h6>
-                            <h4 class="mb-0 fw-bold">{{ $pendaftarans->where('status', 'menunggu')->count() }}</h4>
-                        </div>
-                    </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-amber" aria-hidden="true"><i class="fas fa-clock"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Menunggu Persetujuan</span>
+                    <span class="stat-value">{{ $pendaftarans->where('status', 'menunggu')->count() }}</span>
                 </div>
             </div>
         </div>
-        <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-success bg-opacity-10 p-3 rounded-3">
-                                <i class="fas fa-check-circle text-success fs-4"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Disetujui</h6>
-                            <h4 class="mb-0 fw-bold">{{ $pendaftarans->where('status', 'disetujui')->count() }}</h4>
-                        </div>
-                    </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-green" aria-hidden="true"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Disetujui</span>
+                    <span class="stat-value">{{ $pendaftarans->where('status', 'disetujui')->count() }}</span>
                 </div>
             </div>
         </div>
-        <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <div class="bg-danger bg-opacity-10 p-3 rounded-3">
-                                <i class="fas fa-times-circle text-danger fs-4"></i>
-                            </div>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">Ditolak</h6>
-                            <h4 class="mb-0 fw-bold">{{ $pendaftarans->where('status', 'ditolak')->count() }}</h4>
-                        </div>
-                    </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon stat-icon-slate" aria-hidden="true"><i class="fas fa-times-circle"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Ditolak</span>
+                    <span class="stat-value">{{ $pendaftarans->where('status', 'ditolak')->count() }}</span>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Table Section -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white border-0 py-3">
-                    <h5 class="mb-0 fw-bold text-dark">📊 Daftar Pendaftaran</h5>
-                </div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-hover mb-0" id="dataTable">
-                            <thead class="table-light">
-                                <tr>
-                                    <th class="border-0 fw-bold text-muted py-3 px-4">ID</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Gambar Gunung</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Pendaftar</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Gunung</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Rute</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Tanggal Pendakian</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Status</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Peminjaman ID</th>
-                                    <th class="border-0 fw-bold text-muted py-3">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($pendaftarans as $pendaftaran)
-                                    <tr class="align-middle">
-                                        <td class="py-3 px-4 fw-bold text-primary">#{{ $pendaftaran->id_pendaftaran }}</td>
-                                        <td class="py-3">
-                                            @if($pendaftaran->gunung && $pendaftaran->gunung->gambar)
-                                                <img src="{{ asset('images/gunung/' . $pendaftaran->gunung->gambar) }}"
-                                                     alt="{{ $pendaftaran->gunung->nama_gunung }}"
-                                                     class="rounded shadow-sm"
-                                                     style="width: 80px; height: 60px; object-fit: cover;">
-                                            @else
-                                                <div class="bg-light rounded d-flex align-items-center justify-content-center"
-                                                     style="width: 80px; height: 60px;">
-                                                    <i class="fas fa-mountain text-muted"></i>
-                                                </div>
-                                            @endif
-                                        </td>
-                                        <td class="py-3">
-                                            <div class="d-flex align-items-center">
-                                                <div class="avatar avatar-sm bg-primary bg-opacity-10 rounded-circle me-3 d-flex align-items-center justify-content-center">
-                                                    <i class="fas fa-user text-primary"></i>
-                                                </div>
-                                                <div>
-                                                    <div class="fw-bold text-dark">{{ $pendaftaran->user->nama_lengkap ?? '-' }}</div>
-                                                    <small class="text-muted">{{ $pendaftaran->user->email ?? '-' }}</small>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="py-3">
-                                            <div class="d-flex align-items-center">
-                                                <i class="fas fa-mountain text-success me-2"></i>
-                                                <span class="fw-semibold">{{ $pendaftaran->gunung->nama_gunung ?? '-' }}</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3">
-                                            <div class="d-flex align-items-center">
-                                                <i class="fas fa-route text-info me-2"></i>
-                                                <span class="fw-semibold">{{ $pendaftaran->rutePendakian->nama_rute ?? '-' }}</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3">
-                                            <div class="d-flex align-items-center">
-                                                <i class="fas fa-calendar-alt text-warning me-2"></i>
-                                                <span>{{ \Carbon\Carbon::parse($pendaftaran->tanggal_pendakian)->format('d M Y') }}</span>
-                                            </div>
-                                        </td>
-                                        <td class="py-3">
-                                            @if($pendaftaran->status == 'disetujui')
-                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">
-                                                    <i class="fas fa-check-circle me-1"></i>Disetujui
-                                                </span>
-                                            @elseif($pendaftaran->status == 'ditolak')
-                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2">
-                                                    <i class="fas fa-times-circle me-1"></i>Ditolak
-                                                </span>
-                                            @else
-                                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2">
-                                                    <i class="fas fa-clock me-1"></i>Menunggu
-                                                </span>
-                                            @endif
-                                        </td>
-                                        <td class="py-3">
-                                            @if($pendaftaran->peminjaman_id)
-                                                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
-                                                    <i class="fas fa-tools me-1"></i>{{ $pendaftaran->peminjaman_id }}
-                                                </span>
-                                            @else
-                                                <span class="text-muted">-</span>
-                                            @endif
-                                        </td>
-                                        <td class="py-3">
-                                            <div class="d-flex gap-2">
-                                                <a href="{{ route('admin.pendaftaran.show', $pendaftaran->id_pendaftaran) }}"
-                                                   class="btn btn-info btn-sm rounded-pill px-3">
-                                                    <i class="fas fa-eye me-1"></i>Lihat
-                                                </a>
-                                                <form method="POST" action="{{ route('admin.pendaftaran.update-status', $pendaftaran) }}"
-                                                      class="d-inline" id="statusForm{{ $pendaftaran->id_pendaftaran }}">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <select name="status"
-                                                            class="form-select form-select-sm d-inline-block"
-                                                            data-current-status="{{ $pendaftaran->status }}"
-                                                            style="width: auto; min-width: 120px;"
-                                                            onchange="confirmStatusChange(this, {{ $pendaftaran->id_pendaftaran }})">
-                                                        <option value="menunggu" {{ $pendaftaran->status == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
-                                                        <option value="disetujui" {{ $pendaftaran->status == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
-                                                        <option value="ditolak" {{ $pendaftaran->status == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
-                                                    </select>
-                                                </form>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="9" class="text-center py-5">
-                                            <div class="empty-state">
-                                                <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-                                                <h5 class="text-muted">Belum Ada Data Pendaftaran</h5>
-                                                <p class="text-muted mb-3">Belum ada pendaftaran yang masuk</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+    <section class="card-simaksi" aria-labelledby="pendaftaranListHeading">
+        <div class="card-header">
+            <h2 class="h5 mb-0 fw-bold" id="pendaftaranListHeading"><i class="fa fa-table simaksi-icon me-2" aria-hidden="true"></i>Daftar Pendaftaran</h2>
+        </div>
+        <div class="card-body p-0 p-md-3">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 table-stack" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th class="text-muted">ID</th>
+                            <th class="text-muted table-col-thumb">Gambar Gunung</th>
+                            <th class="text-muted">Pendaftar</th>
+                            <th class="text-muted">Gunung</th>
+                            <th class="text-muted">Rute</th>
+                            <th class="text-muted">Tanggal Pendakian</th>
+                            <th class="text-muted">Status</th>
+                            <th class="text-muted">Peminjaman ID</th>
+                            <th class="text-muted">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($pendaftarans as $pendaftaran)
+                            <tr>
+                                <td data-label="ID" class="fw-bold">#{{ $pendaftaran->id_pendaftaran }}</td>
+                                <td data-label="" class="table-col-thumb">
+                                    @if($pendaftaran->gunung && $pendaftaran->gunung->gambar)
+                                        <img src="{{ asset('images/gunung/' . $pendaftaran->gunung->gambar) }}"
+                                             alt="{{ $pendaftaran->gunung->nama_gunung }}"
+                                             width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
+                                    @else
+                                        <div class="admin-thumb">
+                                            <i class="fas fa-mountain text-muted" aria-hidden="true"></i>
+                                        </div>
+                                    @endif
+                                </td>
+                                <td data-label="Pendaftar">
+                                    <div>
+                                        <div class="fw-bold text-break">{{ $pendaftaran->user->nama_lengkap ?? '-' }}</div>
+                                        <small class="text-muted text-break">{{ $pendaftaran->user->email ?? '-' }}</small>
+                                    </div>
+                                </td>
+                                <td data-label="Gunung" class="fw-semibold text-break">{{ $pendaftaran->gunung->nama_gunung ?? '-' }}</td>
+                                <td data-label="Rute" class="fw-semibold text-break">{{ $pendaftaran->rutePendakian->nama_rute ?? '-' }}</td>
+                                <td data-label="Tanggal Pendakian"><span class="text-nowrap">{{ \Carbon\Carbon::parse($pendaftaran->tanggal_pendakian)->format('d M Y') }}</span></td>
+                                <td data-label="Status">
+                                    @if($pendaftaran->status == 'disetujui')
+                                        <span class="badge badge-success"><i class="fas fa-check-circle" aria-hidden="true"></i>Disetujui</span>
+                                    @elseif($pendaftaran->status == 'ditolak')
+                                        <span class="badge badge-danger"><i class="fas fa-times-circle" aria-hidden="true"></i>Ditolak</span>
+                                    @else
+                                        <span class="badge badge-warning"><i class="fas fa-clock" aria-hidden="true"></i>Menunggu</span>
+                                    @endif
+                                </td>
+                                <td data-label="Peminjaman ID">
+                                    @if($pendaftaran->peminjaman_id)
+                                        <span class="badge badge-info"><i class="fas fa-tools" aria-hidden="true"></i>{{ $pendaftaran->peminjaman_id }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td data-label="Aksi" class="table-stack-actions">
+                                    <div class="d-flex flex-wrap gap-2 admin-actions">
+                                        <a href="{{ route('admin.pendaftaran.show', $pendaftaran->id_pendaftaran) }}"
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1" aria-hidden="true"></i>Lihat
+                                        </a>
+                                        <form method="POST" action="{{ route('admin.pendaftaran.update-status', $pendaftaran) }}"
+                                              class="d-inline" id="statusForm{{ $pendaftaran->id_pendaftaran }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="status"
+                                                    class="form-select form-select-sm d-inline-block admin-status-select"
+                                                    aria-label="Ubah status pendaftaran #{{ $pendaftaran->id_pendaftaran }}"
+                                                    data-current-status="{{ $pendaftaran->status }}"
+                                                    onchange="confirmStatusChange(this, {{ $pendaftaran->id_pendaftaran }})">
+                                                <option value="menunggu" {{ $pendaftaran->status == 'menunggu' ? 'selected' : '' }}>Menunggu</option>
+                                                <option value="disetujui" {{ $pendaftaran->status == 'disetujui' ? 'selected' : '' }}>Disetujui</option>
+                                                <option value="ditolak" {{ $pendaftaran->status == 'ditolak' ? 'selected' : '' }}>Ditolak</option>
+                                            </select>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="9" class="text-center py-5">
+                                    <div class="empty-state">
+                                        <i class="fas fa-inbox fa-3x text-muted mb-3" aria-hidden="true"></i>
+                                        <p class="fw-bold mb-1">Belum Ada Data Pendaftaran</p>
+                                        <p class="text-muted mb-0">Belum ada pendaftaran yang masuk</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 
-<style>
-.bg-gradient-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.avatar {
-    width: 40px;
-    height: 40px;
-}
-
-.table-hover tbody tr:hover {
-    background-color: rgba(0, 0, 0, 0.025);
-}
-
-.card {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
-}
-
-.btn {
-    transition: all 0.2s ease;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-}
-
-.form-select {
-    border-radius: 0.375rem;
-    border: 1px solid #dee2e6;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.form-select:focus {
-    border-color: #86b7fe;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-}
-
-@media (max-width: 768px) {
-    .container-fluid {
-        padding-left: 15px;
-        padding-right: 15px;
-    }
-
-    .table-responsive {
-        border-radius: 0.375rem;
-    }
-
-    .card-body {
-        padding: 1rem;
-    }
-
-    .d-flex.gap-2 {
-        flex-direction: column;
-        gap: 0.5rem !important;
-    }
-
-    .btn {
-        width: 100%;
-    }
-}
-</style>
+{{-- Page overrides removed: cards, buttons, selects and tables use partials/simaksi-tokens + admin layout --}}
 
 <script>
 function confirmStatusChange(selectElement, id) {

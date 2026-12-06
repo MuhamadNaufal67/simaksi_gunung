@@ -13,207 +13,171 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 
+    @include('partials.simaksi-tokens')
+
     {{-- Theme via CSS variables (no inline styling in markup) --}}
     <style>
-        :root{
-            /* ===== Design System tokens (shared with admin panel) ===== */
-            --simaksi-primary:#15803d;
-            --simaksi-primary-2:#15803d;
-            --simaksi-primary-hover:#166534;
-            --simaksi-accent:#166534;
-            --simaksi-primary-soft:rgba(21,128,61,.12);
-            --simaksi-bg:#f5faf7;
-            --simaksi-text:#0f172a;
-            --simaksi-muted:#64748b;
-            --simaksi-card:#ffffff;
-            --simaksi-border:#dfe9e3;
-            --simaksi-radius:20px;
-            --simaksi-radius-sm:14px;
-            --simaksi-shadow:0 8px 30px rgba(15,23,42,.05);
-            --simaksi-shadow-md:0 14px 40px rgba(15,23,42,.09);
+        /* Layout chrome for public & user pages.
+           Tokens and shared components (card, button, form, table, badge,
+           alert) live in resources/views/partials/simaksi-tokens.blade.php. */
+
+        main{padding:var(--simaksi-space-8) 0 var(--simaksi-space-12) 0;}
+        main:focus{outline:none;} /* focus target of the skip link only */
+        .app-content{max-width:1200px; margin:0 auto; padding:0 var(--simaksi-space-4);}
+        @media (max-width: 575.98px){
+            main{padding:var(--simaksi-space-6) 0 var(--simaksi-space-8) 0;}
         }
 
-        *{box-sizing:border-box;}
+        .breadcrumb-simaksi{font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); margin-bottom:var(--simaksi-space-3);}
+        .breadcrumb-simaksi a{color:var(--simaksi-muted); text-decoration:underline; text-underline-offset:2px;}
+        .breadcrumb-simaksi a:hover{color:var(--simaksi-accent);}
 
-        body{
-            background:
-                radial-gradient(circle at top left, rgba(21,128,61,.05), transparent 26%),
-                linear-gradient(180deg, #f8fcf9 0%, #f4faf6 48%, #f8fafc 100%);
-            font-family:'Plus Jakarta Sans','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            color:var(--simaksi-text);
-        }
+        .badge-simaksi{border-radius:var(--simaksi-radius-pill); font-weight:700;}
 
-        h1,h2,h3,h4,h5,h6{font-weight:700; letter-spacing:-.01em;}
-
-        /* ============================================================
-           GLOBAL COMPONENT SYSTEM (mirrors admin panel — applies to
-           every public & user page that extends this layout)
-        ============================================================ */
-        .card{ border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius); box-shadow:var(--simaksi-shadow); }
-        .card-header{ background:transparent; border-bottom:1px solid var(--simaksi-border); font-weight:700; padding:1rem 1.25rem; }
-        .card-body{ padding:1.25rem; }
-
-        .btn{ border-radius:999px; font-weight:700; font-size:.9rem; padding:.65rem 1.15rem; transition:transform .12s ease, box-shadow .12s ease, filter .12s ease; }
-        .btn:hover{ transform:translateY(-1px); }
-        .btn-sm{ border-radius:999px; padding:.4rem .8rem; font-size:.82rem; }
-        .btn-primary{ background:var(--simaksi-primary); border-color:var(--simaksi-primary); }
-        .btn-primary:hover{ background:var(--simaksi-primary-hover); border-color:var(--simaksi-primary-hover); }
-        .btn-success{ background:var(--simaksi-primary); border-color:var(--simaksi-primary); }
-        .btn-success:hover{ background:var(--simaksi-primary-hover); border-color:var(--simaksi-primary-hover); }
-        .btn-outline-primary{ color:var(--simaksi-primary); border-color:var(--simaksi-primary); }
-        .btn-outline-primary:hover{ background:var(--simaksi-primary); border-color:var(--simaksi-primary); color:#fff; }
-
-        .form-label{ font-weight:600; font-size:.85rem; color:var(--simaksi-text); margin-bottom:.4rem; }
-        .form-control, .form-select{ border-radius:var(--simaksi-radius-sm); border:1px solid var(--simaksi-border); padding:.6rem .85rem; font-size:.9rem; min-height:44px; }
-        .form-control:focus, .form-select:focus{ border-color:var(--simaksi-primary); box-shadow:0 0 0 3px var(--simaksi-primary-soft); }
-        .form-control.is-invalid, .form-select.is-invalid{ border-color:#dc3545; box-shadow:0 0 0 3px rgba(220,53,69,.12); }
-        .invalid-feedback.dynamic-feedback{ display:block; font-size:.82rem; margin-top:.35rem; }
-        textarea.form-control{ min-height:auto; }
-
-        .alert{ border:1px solid transparent; border-radius:var(--simaksi-radius-sm); font-size:.9rem; padding:.85rem 1.1rem; }
-        .alert-success{ background:#ecfdf3; color:#166534; border-color:#bbf0cf; }
-        .alert-danger{ background:#fef2f2; color:#b91c1c; border-color:#fecaca; }
-        .alert-warning{ background:#fffbeb; color:#92400e; border-color:#fde68a; }
-        .alert-info{ background:#f0f9ff; color:#075985; border-color:#bae6fd; }
-
-        .table{ margin-bottom:0; font-size:.9rem; }
-        .table thead th{ background:#fafbfa; color:var(--simaksi-muted); font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; border-bottom:1px solid var(--simaksi-border); padding:.9rem 1.1rem; white-space:nowrap; }
-        .table tbody td{ padding:.9rem 1.1rem; vertical-align:middle; border-bottom:1px solid var(--simaksi-border); color:var(--simaksi-text); }
-        .table-striped tbody tr:nth-of-type(odd) td{ background:#fafcfb; }
-        .table-hover tbody tr:hover td{ background:var(--simaksi-primary-soft); }
-
-        .badge{ font-weight:700; border-radius:999px; padding:.5em .9em; font-size:.72rem; letter-spacing:.02em; }
-        .badge-primary{ background:var(--simaksi-primary-soft); color:var(--simaksi-primary); }
-        .badge-success{ background:#dcfce7; color:#15803d; }
-        .badge-danger{ background:#fee2e2; color:#b91c1c; }
-        .badge-warning{ background:#fef3c7; color:#92400e; }
-        .badge-info{ background:#e0f2fe; color:#075985; }
-
-        .page-heading{ margin-bottom:1.5rem; }
-        .page-heading h1{ font-size:1.5rem; margin-bottom:.2rem; }
-        .page-heading p{ color:var(--simaksi-muted); font-size:.92rem; margin-bottom:0; }
-
-        .breadcrumb-simaksi{ font-size:.82rem; color:var(--simaksi-muted); margin-bottom:.75rem; }
-        .breadcrumb-simaksi a{ color:var(--simaksi-muted); text-decoration:none; }
-        .breadcrumb-simaksi a:hover{ color:var(--simaksi-primary); }
-
-        .pagination{ gap:.25rem; }
-        .page-link{ border-radius:var(--simaksi-radius-sm); border:1px solid var(--simaksi-border); color:var(--simaksi-text); font-weight:600; font-size:.85rem; }
-        .page-item.active .page-link{ background:var(--simaksi-primary); border-color:var(--simaksi-primary); }
-        .page-link:hover{ background:var(--simaksi-primary-soft); color:var(--simaksi-primary); }
+        /* ================= SKIP LINK ================= */
+        .skip-link{position:absolute; left:var(--simaksi-space-4); top:-100px; z-index:1100; background:var(--simaksi-card); color:var(--simaksi-accent); font-weight:700; padding:var(--simaksi-space-3) var(--simaksi-space-4); border-radius:var(--simaksi-radius-control); box-shadow:var(--simaksi-shadow-lg);}
+        .skip-link:focus{top:var(--simaksi-space-3);}
 
         /* ================= NAVBAR ================= */
         .app-navbar{
-            background:linear-gradient(100deg,#0f4c33 0%, #0a3322 55%, #0b3d29 100%);
+            background:var(--simaksi-sidebar);
             border-bottom:1px solid rgba(255,255,255,.08);
-            box-shadow:0 8px 22px rgba(6,30,20,.20);
             position:sticky;
             top:0;
             z-index:1030;
-            min-height:82px;
-            padding:.75rem 0;
+            min-height:72px;
+            padding:var(--simaksi-space-3) 0;
         }
-        .app-navbar .container{max-width:1320px; padding-left:1rem; padding-right:1rem;}
-        .app-navbar .navbar-brand{font-weight:800; letter-spacing:.2px; font-size:1.15rem; color:#ffffff; flex-shrink:0; min-width:max-content;}
-        .navbar-shell{display:flex; align-items:center; justify-content:space-between; gap:1.1rem; width:100%; flex-wrap:nowrap;}
+        @media (max-width: 575.98px){
+            .app-navbar{min-height:64px; padding:var(--simaksi-space-2) 0;}
+            .app-navbar .simaksi-logo{height:36px;}
+        }
+        .app-navbar :focus-visible{outline-color:#ffffff;}
+        .app-navbar .container{max-width:1320px; padding-left:var(--simaksi-space-4); padding-right:var(--simaksi-space-4);}
+        .app-navbar .navbar-brand{font-weight:800; letter-spacing:.2px; font-size:var(--simaksi-fs-lg); color:#ffffff; flex-shrink:0; min-width:max-content; min-height:var(--simaksi-touch);}
+        .navbar-shell{display:flex; align-items:center; justify-content:space-between; gap:var(--simaksi-space-4); width:100%; flex-wrap:nowrap;}
         .navbar-brand-wrap{display:flex; align-items:center; min-width:max-content; flex-shrink:0;}
         .navbar-menu-wrap{flex:1 1 auto; display:flex; justify-content:center; min-width:0;}
-        .navbar-actions-wrap{display:flex; align-items:center; justify-content:flex-end; gap:.85rem; flex-shrink:0; min-width:max-content;}
-        .app-navbar-nav{display:flex; align-items:center; justify-content:center; gap:.2rem; flex-wrap:nowrap;}
+        .navbar-actions-wrap{display:flex; align-items:center; justify-content:flex-end; gap:var(--simaksi-space-3); flex-shrink:0; min-width:max-content;}
+        .app-navbar-nav{display:flex; align-items:center; justify-content:center; gap:var(--simaksi-space-1); flex-wrap:nowrap;}
         .app-navbar-nav .nav-link{
+            display:flex;
+            align-items:center;
+            min-height:var(--simaksi-touch);
             color:rgba(255,255,255,.88);
-            padding:.5rem .8rem;
-            border-radius:999px;
+            padding:var(--simaksi-space-2) var(--simaksi-space-3);
+            border-radius:var(--simaksi-radius-pill);
             font-weight:600;
-            font-size:.9rem;
-            transition:background .18s ease,color .18s ease, transform .18s ease;
+            font-size:var(--simaksi-fs-sm);
+            transition:background-color .15s ease, color .15s ease;
             white-space:nowrap;
         }
-        .app-navbar-nav .nav-link:hover{color:#ffffff; background:rgba(255,255,255,.10); transform:translateY(-1px);}
-        .app-navbar-nav .nav-link.active{background:rgba(34,197,94,.22); color:#ffffff; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);}
+        .app-navbar-nav .nav-link:hover{color:#ffffff; background:rgba(255,255,255,.10);}
+        .app-navbar-nav .nav-link.active{background:var(--simaksi-primary); color:#ffffff;}
 
         .navbar-toggler-simaksi{
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            width:var(--simaksi-touch);
+            height:var(--simaksi-touch);
             background:rgba(255,255,255,.08);
-            border:1px solid rgba(255,255,255,.18);
-            border-radius:12px;
+            border:1px solid rgba(255,255,255,.24);
+            border-radius:var(--simaksi-radius-control);
             color:#ffffff;
-            padding:.45rem .7rem;
+            padding:0;
             box-shadow:none;
         }
         .navbar-toggler-simaksi:hover{background:rgba(255,255,255,.14);}
 
-        .btn-simaksi-primary{background:linear-gradient(135deg,var(--simaksi-primary-2),var(--simaksi-accent)); border:0; font-weight:700; border-radius:999px; box-shadow:0 8px 20px rgba(21,128,61,.20); padding:.65rem 1rem;}
-        .btn-simaksi-primary:hover{filter:brightness(.96); color:#fff;}
-        .btn-simaksi-soft{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#ffffff; font-weight:700; box-shadow:none; padding:.65rem .95rem;}
-        .btn-simaksi-soft:hover{border-color:rgba(255,255,255,.3); color:#ffffff; background:rgba(255,255,255,.14);}
-        .btn-simaksi-danger{background:rgba(255,255,255,.06); border:1px solid rgba(248,113,113,.55); color:#fecaca; font-weight:700; padding:.62rem .95rem;}
-        .btn-simaksi-danger:hover{background:rgba(127,29,29,.28); color:#ffffff; border-color:rgba(252,165,165,.72);}
-
-        main{padding:36px 0 56px 0;}
-        .app-content{max-width:1200px;margin:0 auto; padding:0 1rem;}
-
-        footer{background:#0f2f22; color:#e8f5e9; text-align:center; padding:22px 0; font-size:.92rem;}
-        footer a{color:#b9f6c1;}
-
-        .card-simaksi{background:var(--simaksi-card); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius); box-shadow:var(--simaksi-shadow); transition:transform .18s ease, box-shadow .18s ease;}
-        .card-simaksi:hover{transform:translateY(-2px); box-shadow:var(--simaksi-shadow-md);}
+        .btn-simaksi-soft{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.24); color:#ffffff;}
+        .btn-simaksi-soft:hover{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.40); color:#ffffff;}
+        .btn-simaksi-danger{background:transparent; border:1px solid rgba(254,226,226,.60); color:var(--simaksi-danger-bg);}
+        .btn-simaksi-danger:hover{background:var(--simaksi-danger-text); border-color:var(--simaksi-danger-text); color:#ffffff;}
 
         /* Search */
-        .search-container{position:relative;display:flex;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 4px 4px 40px;width:250px;max-width:260px;backdrop-filter:blur(6px);}
-        .search-container:focus-within{border-color:rgba(167,243,208,.5); box-shadow:0 0 0 4px rgba(110,231,183,.12);}
-        .search-icon{position:absolute;left:14px;color:rgba(255,255,255,.72);font-size:.85rem;pointer-events:none;}
-        .navbar-search-input{background:transparent;border:none;color:#ffffff;padding:8px 44px 8px 0;border-radius:24px;font-size:.88rem;flex:1;outline:none;min-width:0;}
-        .navbar-search-input::placeholder{color:rgba(255,255,255,.66);}
-        .btn-clear-search{position:absolute;right:50px;background:transparent;border:none;color:rgba(255,255,255,.72);cursor:pointer;padding:6px;border-radius:50%;display:none;}
+        .navbar-search-form{margin:0;}
+        .search-container{position:relative; display:flex; align-items:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.24); border-radius:var(--simaksi-radius-pill); padding:0 0 0 40px; width:260px; max-width:100%;}
+        .search-container:focus-within{border-color:#ffffff; box-shadow:0 0 0 2px #ffffff;}
+        .search-icon{position:absolute; left:16px; color:rgba(255,255,255,.72); font-size:var(--simaksi-fs-sm); pointer-events:none;}
+        .navbar-search-input{background:transparent; border:none; color:#ffffff; min-height:var(--simaksi-touch); padding:0 48px 0 0; font-size:var(--simaksi-fs-base); flex:1; outline:none; min-width:0;}
+        .navbar-search-input::placeholder{color:rgba(255,255,255,.72);}
+        .btn-clear-search{position:absolute; right:48px; width:var(--simaksi-touch); height:var(--simaksi-touch); background:transparent; border:none; color:rgba(255,255,255,.80); cursor:pointer; padding:0; border-radius:var(--simaksi-radius-pill); display:none; align-items:center; justify-content:center;}
         .btn-clear-search:hover{background:rgba(255,255,255,.12);}
-        .btn-search{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer;transition:transform .15s ease,box-shadow .2s;box-shadow:0 8px 18px rgba(22,163,74,.22);display:inline-flex;align-items:center;gap:6px;min-width:42px;justify-content:center;}
-        .btn-search:hover{filter:brightness(.95);transform:translateY(-1px);}
+        .btn-search{display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; width:var(--simaksi-touch); height:var(--simaksi-touch); background:var(--simaksi-primary); color:#ffffff; border:none; border-radius:var(--simaksi-radius-pill); cursor:pointer; transition:background-color .15s ease;}
+        .btn-search:hover{background:var(--simaksi-accent);}
 
-        .badge-simaksi{border-radius:999px; font-weight:700;}
-        .simaksi-logo{height:38px; width:auto; border-radius:10px;}
+        .simaksi-logo{height:40px; width:auto; border-radius:var(--simaksi-radius-control);}
         .navbar-user-pill{
-            display:inline-flex; align-items:center; gap:.55rem; padding:.3rem .68rem .3rem .36rem;
-            border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); box-shadow:none;
+            display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
+            min-height:var(--simaksi-touch);
+            padding:var(--simaksi-space-1) var(--simaksi-space-3) var(--simaksi-space-1) var(--simaksi-space-1);
+            border-radius:var(--simaksi-radius-pill); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
             max-width:180px;
         }
         .navbar-user-avatar{
             width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-            background:rgba(167,243,208,.18); color:#d1fae5; font-weight:800; font-size:.8rem; flex-shrink:0;
+            background:var(--simaksi-primary); color:#ffffff; font-weight:800; font-size:var(--simaksi-fs-xs); flex-shrink:0;
         }
-        .navbar-user-meta{line-height:1.1; min-width:0;}
-        .navbar-user-name{font-size:.8rem; font-weight:700; color:#ffffff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:110px;}
-        .navbar-user-role{font-size:.72rem; color:rgba(255,255,255,.68);}
-        .navbar-auth-actions{display:flex; align-items:center; gap:.6rem; flex-wrap:nowrap;}
-        .navbar-search-form{margin:0;}
+        .navbar-user-meta{line-height:1.25; min-width:0;}
+        .navbar-user-name{font-size:var(--simaksi-fs-sm); font-weight:700; color:#ffffff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:112px;}
+        .navbar-user-role{font-size:var(--simaksi-fs-xs); color:rgba(255,255,255,.72);}
+        .navbar-auth-actions{display:flex; align-items:center; gap:var(--simaksi-space-2); flex-wrap:nowrap;}
 
         /* Mobile collapse panel */
         @media (max-width: 991.98px){
-            .navbar-shell{flex-wrap:wrap; gap:.75rem;}
+            .navbar-shell{flex-wrap:wrap; gap:var(--simaksi-space-3);}
             .navbar-brand-wrap{flex:1 1 auto; min-width:0;}
+            .app-navbar .navbar-brand{min-width:0;}
             .app-navbar-collapse{
-                background:linear-gradient(180deg, rgba(10,51,34,.98), rgba(8,38,26,.98));
-                border:1px solid rgba(255,255,255,.08);
-                box-shadow:0 18px 36px rgba(6,30,20,.28);
-                border-radius:var(--simaksi-radius);
-                margin-top:.75rem;
-                padding:.8rem;
+                background:var(--simaksi-sidebar);
+                border:1px solid rgba(255,255,255,.12);
+                border-radius:var(--simaksi-radius-card);
+                margin-top:var(--simaksi-space-3);
+                padding:var(--simaksi-space-3);
             }
-            .app-navbar-nav{flex-direction:column; align-items:stretch !important; gap:.15rem;}
-            .app-navbar-nav .nav-link{padding:.65rem .9rem;}
-            .search-container{width:100%; margin-bottom:.5rem;}
-            .navbar-auth-actions{flex-direction:column; width:100%;}
+            .app-navbar-nav{flex-direction:column; align-items:stretch !important; gap:var(--simaksi-space-1);}
+            .app-navbar-nav .nav-link{padding:var(--simaksi-space-2) var(--simaksi-space-4);}
+            .search-container{width:100%; margin-bottom:var(--simaksi-space-2);}
+            .navbar-auth-actions{flex-direction:column; align-items:stretch; width:100%;}
             .navbar-auth-actions .btn, .navbar-auth-actions form{width:100%;}
+            .navbar-user-pill{max-width:none;}
+            .navbar-user-name{max-width:none;}
             .navbar-user-meta{display:block;}
         }
         @media (min-width: 992px){
             .app-navbar-collapse{display:none !important;}
         }
 
+        /* ================= FOOTER ================= */
+        footer{background:var(--simaksi-sidebar); color:rgba(255,255,255,.88); text-align:center; padding:var(--simaksi-space-6) var(--simaksi-space-4); font-size:var(--simaksi-fs-sm);}
+        footer a{color:#ffffff; text-decoration:underline;}
+
     </style>
 
     @stack('styles')
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten</a>
+
+    @php
+        // One source for both menus (desktop bar + mobile panel).
+        // Active state by route name (the URL patterns used before never
+        // matched /rute_pendakian or /dashboard).
+        $homeActive = auth()->check()
+            ? request()->routeIs('dashboard', 'admin.dashboard')
+            : request()->routeIs('landing');
+        $navItems = [
+            ['label' => 'Home', 'href' => auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard')) : route('landing'), 'active' => $homeActive],
+            ['label' => 'Gunung', 'href' => route('gunung.index'), 'active' => request()->routeIs('gunung.*')],
+            ['label' => 'Rute', 'href' => route('rute_pendakian.index'), 'active' => request()->routeIs('rute_pendakian.*', 'rute.by-gunung')],
+            ['label' => 'Panduan', 'href' => route('panduan'), 'active' => request()->routeIs('panduan')],
+            ['label' => 'Tentang', 'href' => route('tentang'), 'active' => request()->routeIs('tentang')],
+        ];
+        if (auth()->check()) {
+            $navItems[] = ['label' => 'Isi Formulir SIMAKSI', 'href' => route('pendaftaran.index'), 'active' => request()->routeIs('pendaftaran.*')];
+        }
+    @endphp
 
     <!-- ================= NAVBAR ================= -->
     <nav class="navbar app-navbar">
@@ -228,20 +192,9 @@
 
                 <div class="navbar-menu-wrap d-none d-lg-flex">
                     <ul class="nav app-navbar-nav">
-                        <li class="nav-item">
-                            @auth
-                                <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="nav-link {{ request()->is('user/dashboard') || request()->is('admin/dashboard') ? 'active' : '' }}">Home</a>
-                            @else
-                                <a href="{{ route('landing') }}" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
-                            @endauth
-                        </li>
-                        <li class="nav-item"><a href="{{ route('gunung.index') }}" class="nav-link {{ request()->is('gunung') ? 'active' : '' }}">Gunung</a></li>
-                        <li class="nav-item"><a href="{{ route('rute_pendakian.index') }}" class="nav-link {{ request()->is('rute') ? 'active' : '' }}">Rute</a></li>
-                        <li class="nav-item"><a href="{{ route('panduan') }}" class="nav-link {{ request()->is('panduan') ? 'active' : '' }}">Panduan</a></li>
-                        <li class="nav-item"><a href="{{ route('tentang') }}" class="nav-link {{ request()->is('tentang') ? 'active' : '' }}">Tentang</a></li>
-                        @auth
-                            <li class="nav-item"><a href="{{ route('pendaftaran.index') }}" class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">Isi Formulir SIMAKSI</a></li>
-                        @endauth
+                        @foreach ($navItems as $item)
+                            <li class="nav-item"><a href="{{ $item['href'] }}" class="nav-link {{ $item['active'] ? 'active' : '' }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
 
@@ -249,7 +202,7 @@
                     <form action="{{ route('gunung.search') }}" method="GET" class="navbar-search-form" data-search-form>
                         <div class="search-container">
                             <i class="fas fa-search search-icon"></i>
-                            <input id="navbarSearchInput" type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
+                            <input id="navbarSearchInput" type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." aria-label="Cari gunung" class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
                             <button id="navbarSearchClear" type="button" class="btn-clear-search" aria-label="Hapus">
                                 <i class="fas fa-times"></i>
                             </button>
@@ -288,28 +241,18 @@
                 <!-- ============ MOBILE COLLAPSE PANEL ============ -->
                 <div class="collapse app-navbar-collapse w-100 d-lg-none" id="appNavbarCollapse">
                     <ul class="nav app-navbar-nav">
-                        <li class="nav-item">
-                            @auth
-                                <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="nav-link {{ request()->is('user/dashboard') || request()->is('admin/dashboard') ? 'active' : '' }}">Home</a>
-                            @else
-                                <a href="{{ route('landing') }}" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
-                            @endauth
-                        </li>
-                        <li class="nav-item"><a href="{{ route('gunung.index') }}" class="nav-link {{ request()->is('gunung') ? 'active' : '' }}">Gunung</a></li>
-                        <li class="nav-item"><a href="{{ route('rute_pendakian.index') }}" class="nav-link {{ request()->is('rute') ? 'active' : '' }}">Rute</a></li>
-                        <li class="nav-item"><a href="{{ route('panduan') }}" class="nav-link {{ request()->is('panduan') ? 'active' : '' }}">Panduan</a></li>
-                        <li class="nav-item"><a href="{{ route('tentang') }}" class="nav-link {{ request()->is('tentang') ? 'active' : '' }}">Tentang</a></li>
-                        @auth
-                            <li class="nav-item"><a href="{{ route('pendaftaran.index') }}" class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">Isi Formulir SIMAKSI</a></li>
-                        @else
+                        @foreach ($navItems as $item)
+                            <li class="nav-item"><a href="{{ $item['href'] }}" class="nav-link {{ $item['active'] ? 'active' : '' }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+                        @endforeach
+                        @guest
                             <li class="nav-item"><a href="{{ route('login') }}" class="nav-link">Isi Formulir SIMAKSI</a></li>
-                        @endauth
+                        @endguest
                     </ul>
 
                     <form action="{{ route('gunung.search') }}" method="GET" class="mt-2" data-search-form>
                         <div class="search-container">
                             <i class="fas fa-search search-icon"></i>
-                            <input type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
+                            <input type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." aria-label="Cari gunung" class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
                             <button type="submit" class="btn-search">
                                 <i class="fas fa-search"></i>
                             </button>
@@ -340,7 +283,7 @@
     </nav>
 
     <!-- ================= CONTENT ================= -->
-    <main>
+    <main id="main-content" tabindex="-1">
         <div class="app-content">
             @yield('content')
         </div>
@@ -349,7 +292,7 @@
 
     <!-- ================= FOOTER ================= -->
     <footer>
-        &copy; {{ date('Y') }} SIMAKSI.COM — Jelajahi Alam Indonesia dengan Aman 🌲
+        &copy; {{ date('Y') }} SIMAKSI.COM — Jelajahi Alam Indonesia dengan Aman <i class="fas fa-tree" aria-hidden="true"></i>
     </footer>
 
     {{-- ✅ Bootstrap JS untuk Modal & Components --}}
@@ -459,12 +402,14 @@
                 if (feedback) feedback.remove();
             }
 
-            function validateName(el) {
+            function validateName(el, typing) {
                 const raw = String(el.value || '');
                 const cleaned = raw.replace(/[^A-Za-z\s'.-]/g, '').replace(/\s{2,}/g, ' ');
-                if (cleaned !== raw) el.value = cleaned;
-                const value = normalizeSpaces(el.value);
-                el.value = value;
+                const value = normalizeSpaces(cleaned);
+                // While typing, keep the space just typed (trimming it made multi-word names impossible);
+                // the field is tidied fully on change (leaving the field) and on submit.
+                const shown = typing ? cleaned.replace(/^\s+/, '') : value;
+                if (shown !== raw) el.value = shown;
 
                 if (!value) return setInvalid(el, 'Nama wajib diisi.'), false;
                 if (value.length < 3) return setInvalid(el, 'Nama minimal 3 karakter.'), false;
@@ -558,10 +503,10 @@
                 return normalizeSpaces(String(value || '').replace(/[<>{}[\]^`;$\\|]/g, ''));
             }
 
-            function validateField(el) {
+            function validateField(el, typing = false) {
                 const type = el.dataset.validate;
                 if (!type) return true;
-                if (type === 'name') return validateName(el);
+                if (type === 'name') return validateName(el, typing);
                 if (type === 'phone') return validatePhone(el);
                 if (type === 'age') return validateAge(el);
                 if (type === 'email') return validateEmail(el);
@@ -575,7 +520,7 @@
             document.addEventListener('input', function (e) {
                 const el = e.target;
                 if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return;
-                if (el.dataset.validate) validateField(el);
+                if (el.dataset.validate) validateField(el, true);
             });
 
             document.addEventListener('change', function (e) {
@@ -592,7 +537,9 @@
                 const el = e.target;
                 if (!(el instanceof HTMLInputElement)) return;
                 if (el.type === 'search' || el.hasAttribute('data-search-input')) {
-                    el.value = sanitizeSearchValue(el.value);
+                    // Same as names: keep the space just typed; the submit handler sanitizes fully.
+                    const typed = String(el.value || '').replace(/[<>{}[\]^`;$\\|]/g, '').replace(/\s{2,}/g, ' ').replace(/^\s+/, '');
+                    if (typed !== el.value) el.value = typed;
                 }
             });
 

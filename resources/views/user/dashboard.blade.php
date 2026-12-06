@@ -5,183 +5,143 @@
 @push('styles')
 <style>
     /* ======================================================
-       Dashboard User — scoped styles (halaman ini saja)
-       Warna utama: #15803d | Radius: 16px | Shadow ringan
+       Dashboard User — page-scoped styles on shared tokens
+       (partials/simaksi-tokens). --dash-* are aliases only.
        ====================================================== */
     :root{
-        --dash-primary:#15803d;
-        --dash-primary-dark:#0f5c2c;
-        --dash-primary-soft:rgba(21,128,61,.10);
-        --dash-border:rgba(15,23,42,.08);
-        --dash-muted:#64748b;
-        --dash-text:#0f172a;
-        --dash-radius:16px;
-        --dash-shadow:0 6px 20px rgba(15,23,42,.06);
-        --dash-shadow-hover:0 12px 28px rgba(15,23,42,.10);
+        --dash-primary:var(--simaksi-primary);
+        --dash-primary-dark:var(--simaksi-accent);
+        --dash-primary-soft:var(--simaksi-primary-soft);
+        --dash-border:var(--simaksi-border);
+        --dash-muted:var(--simaksi-muted);
+        --dash-text:var(--simaksi-text);
+        --dash-radius:var(--simaksi-radius-card);
+        --dash-shadow:var(--simaksi-shadow);
+        --dash-shadow-hover:var(--simaksi-shadow);
     }
 
-    .dash-wrap{ display:flex; flex-direction:column; gap:2.5rem; }
+    .dash-wrap{ display:flex; flex-direction:column; gap:var(--simaksi-space-8); }
 
     /* ---------- Hero ---------- */
+    /* Colours, ridge art and overflow come from .simaksi-hero (partials/simaksi-tokens) */
     .dash-hero{
-        border-radius:var(--dash-radius);
-        border:0;
-        color:#fff;
-        background:linear-gradient(135deg, var(--dash-primary) 0%, var(--dash-primary-dark) 100%);
-        box-shadow:var(--dash-shadow);
-        padding:2.25rem 2.5rem;
-        position:relative;
-        overflow:hidden;
+        border-radius:var(--simaksi-radius-card);
+        padding:var(--simaksi-space-8) var(--simaksi-space-8) calc(var(--simaksi-space-8) + 24px);
     }
-    .dash-hero::after{
-        content:"";
-        position:absolute; inset:0;
-        background:radial-gradient(circle at 92% -20%, rgba(255,255,255,.16), transparent 55%);
-        pointer-events:none;
-    }
-    .dash-hero .greeting{ font-size:clamp(1.3rem, 2vw, 1.9rem); font-weight:800; letter-spacing:-.01em; margin-bottom:.35rem; }
-    .dash-hero .subtitle{ opacity:.92; font-size:.98rem; margin-bottom:0; }
-    .dash-hero .btn-hero{
-        background:#fff; color:var(--dash-primary); font-weight:700;
-        border:0; border-radius:12px; padding:.75rem 1.4rem;
-        box-shadow:0 6px 16px rgba(0,0,0,.12); white-space:nowrap;
-    }
-    .dash-hero .btn-hero:hover{ background:#f0fdf4; color:var(--dash-primary-dark); }
+    .dash-hero :focus-visible{ outline-color:#fff; }
+    .dash-hero .greeting{ color:#fff; margin:0 0 var(--simaksi-space-2); font-size:clamp(var(--simaksi-fs-lg), 2vw, var(--simaksi-fs-xl)); line-height:var(--simaksi-lh-heading); font-weight:800; letter-spacing:-.01em; }
+    .dash-hero .subtitle{ color:rgba(255,255,255,.88); font-size:var(--simaksi-fs-base); margin-bottom:0; }
+    .dash-hero .btn-hero{ background:#fff; border:1px solid #fff; color:var(--simaksi-accent); white-space:nowrap; }
+    .dash-hero .btn-hero:hover{ background:var(--simaksi-bg); border-color:var(--simaksi-bg); color:var(--simaksi-accent); }
 
     /* ---------- Section title ---------- */
     .section-title{
-        display:flex; align-items:center; gap:.65rem;
-        font-weight:800; font-size:1.05rem; letter-spacing:-.01em;
-        color:var(--dash-text); margin-bottom:1.1rem;
+        display:flex; align-items:center; gap:var(--simaksi-space-3);
+        font-weight:800; font-size:var(--simaksi-fs-lg); line-height:var(--simaksi-lh-heading); letter-spacing:-.01em;
+        color:var(--simaksi-text); margin-bottom:var(--simaksi-space-4);
     }
     .section-title .icon-badge{
-        width:36px; height:36px; border-radius:10px;
+        width:40px; height:40px; border-radius:var(--simaksi-radius-control); flex-shrink:0;
         display:flex; align-items:center; justify-content:center;
-        background:var(--dash-primary-soft); color:var(--dash-primary); font-size:.95rem;
+        background:var(--simaksi-primary-soft); color:var(--simaksi-accent); font-size:var(--simaksi-fs-base);
     }
-    .section-head-row{ display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+    .section-head-row{ display:flex; align-items:center; justify-content:space-between; gap:var(--simaksi-space-4); flex-wrap:wrap; margin-bottom:var(--simaksi-space-4); }
     .section-head-row .section-title{ margin-bottom:0; }
 
-    /* ---------- Quick action ---------- */
-    .quick-action-row{ display:flex; flex-wrap:wrap; gap:.7rem; }
+    /* ---------- Quick action (pill links) ---------- */
+    .quick-action-row{ display:flex; flex-wrap:wrap; gap:var(--simaksi-space-3); }
     .quick-action{
-        display:inline-flex; align-items:center; gap:.55rem;
-        background:#fff; border:1px solid var(--dash-border);
-        color:var(--dash-text); font-weight:600; font-size:.9rem;
-        padding:.7rem 1.1rem; border-radius:999px;
-        box-shadow:var(--dash-shadow);
-        text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, color .15s ease;
+        display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
+        min-height:var(--simaksi-touch);
+        background:var(--simaksi-card); border:1px solid var(--simaksi-border);
+        color:var(--simaksi-text); font-weight:600; font-size:var(--simaksi-fs-sm);
+        padding:var(--simaksi-space-2) var(--simaksi-space-4); border-radius:var(--simaksi-radius-pill);
+        text-decoration:none; transition:border-color .15s ease, color .15s ease;
     }
-    .quick-action i{ color:var(--dash-primary); }
-    .quick-action:hover{ transform:translateY(-2px); box-shadow:var(--dash-shadow-hover); color:var(--dash-text); }
+    .quick-action i{ color:var(--simaksi-primary); }
+    .quick-action:hover{ border-color:var(--simaksi-primary); color:var(--simaksi-accent); }
 
     /* ---------- Status / stat card ---------- */
     .status-card{
-        background:#fff; border:1px solid var(--dash-border); border-radius:var(--dash-radius);
-        box-shadow:var(--dash-shadow); padding:1.5rem; height:100%;
-        display:flex; align-items:center; gap:1rem;
-        transition:transform .18s ease, box-shadow .18s ease;
+        background:var(--simaksi-card); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card);
+        box-shadow:var(--simaksi-shadow); padding:var(--simaksi-space-6); height:100%;
+        display:flex; align-items:center; gap:var(--simaksi-space-4);
     }
-    .status-card:hover{ transform:translateY(-3px); box-shadow:var(--dash-shadow-hover); }
     .status-card .status-icon{
-        width:46px; height:46px; border-radius:12px; flex-shrink:0;
-        display:flex; align-items:center; justify-content:center; font-size:1.05rem;
+        width:48px; height:48px; border-radius:var(--simaksi-radius-control); flex-shrink:0;
+        display:flex; align-items:center; justify-content:center; font-size:var(--simaksi-fs-base);
     }
-    .status-card .status-label{ font-size:.9rem; color:var(--dash-muted); font-weight:600; margin-bottom:.1rem; }
-    .status-card .status-value{ font-size:1.6rem; font-weight:800; color:var(--dash-text); line-height:1.1; }
+    .status-icon--info{ background:var(--simaksi-info-bg); color:var(--simaksi-info-text); }
+    .status-icon--warning{ background:var(--simaksi-warning-bg); color:var(--simaksi-warning-text); }
+    .status-icon--success{ background:var(--simaksi-success-bg); color:var(--simaksi-success-text); }
+    .status-icon--danger{ background:var(--simaksi-danger-bg); color:var(--simaksi-danger-text); }
+    .status-card .status-label{ font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); font-weight:600; margin-bottom:var(--simaksi-space-1); }
+    .status-card .status-value{ font-size:var(--simaksi-fs-xl); font-weight:800; color:var(--simaksi-text); line-height:var(--simaksi-lh-heading); }
 
     /* ---------- Progress step ---------- */
     .progress-stepper{ display:flex; align-items:flex-start; }
     .progress-step{ flex:1; text-align:center; position:relative; }
     .progress-step .step-dot{
-        width:36px; height:36px; border-radius:50%; margin:0 auto .55rem auto;
+        position:relative; z-index:1;
+        width:40px; height:40px; border-radius:50%; margin:0 auto var(--simaksi-space-2) auto;
         display:flex; align-items:center; justify-content:center;
-        background:#eef2f0; color:#94a3b8; font-size:.85rem; font-weight:700;
-        border:2px solid #e2e8f0; transition:all .2s ease;
+        background:var(--simaksi-bg); color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); font-weight:700;
+        border:2px solid var(--simaksi-border);
     }
-    .progress-step .step-label{ font-size:.82rem; font-weight:600; color:#94a3b8; }
+    .progress-step .step-label{ font-size:var(--simaksi-fs-sm); font-weight:600; color:var(--simaksi-muted); }
     .progress-step .step-bar{
-        position:absolute; top:18px; left:-50%; width:100%; height:3px;
-        background:#e2e8f0; z-index:0;
+        position:absolute; top:19px; left:-50%; width:100%; height:2px;
+        background:var(--simaksi-border); z-index:0;
     }
     .progress-step:first-child .step-bar{ display:none; }
-    .progress-step.is-done .step-dot{ background:var(--dash-primary); border-color:var(--dash-primary); color:#fff; }
-    .progress-step.is-done .step-label{ color:var(--dash-primary); }
-    .progress-step.is-done .step-bar{ background:var(--dash-primary); }
-    .progress-step.is-current .step-dot{ background:#fff; border-color:var(--dash-primary); color:var(--dash-primary); box-shadow:0 0 0 4px var(--dash-primary-soft); }
-    .progress-step.is-current .step-label{ color:var(--dash-primary); }
-    .progress-step.is-rejected .step-dot{ background:#dc3545; border-color:#dc3545; color:#fff; }
-    .progress-step.is-rejected .step-label{ color:#dc3545; }
+    .progress-step.is-done .step-dot{ background:var(--simaksi-primary); border-color:var(--simaksi-primary); color:#fff; }
+    .progress-step.is-done .step-label{ color:var(--simaksi-accent); }
+    .progress-step.is-done .step-bar{ background:var(--simaksi-primary); }
+    .progress-step.is-current .step-dot{ background:var(--simaksi-card); border-color:var(--simaksi-primary); color:var(--simaksi-accent); box-shadow:0 0 0 4px var(--simaksi-primary-soft); }
+    .progress-step.is-current .step-label{ color:var(--simaksi-accent); }
+    .progress-step.is-rejected .step-dot{ background:var(--simaksi-danger-text); border-color:var(--simaksi-danger-text); color:#fff; }
+    .progress-step.is-rejected .step-label{ color:var(--simaksi-danger-text); }
 
     /* ---------- Gunung populer ---------- */
-    .gunung-list{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1.1rem; }
+    .gunung-list{ display:grid; grid-template-columns:repeat(auto-fit, minmax(min(224px, 100%), 1fr)); gap:var(--simaksi-space-4); }
     .gunung-card{
-        background:#fff; border:1px solid var(--dash-border);
-        border-radius:var(--dash-radius); overflow:hidden;
-        box-shadow:var(--dash-shadow);
-        transition:transform .18s ease, box-shadow .18s ease;
+        background:var(--simaksi-card); border:1px solid var(--simaksi-border);
+        border-radius:var(--simaksi-radius-card); overflow:hidden;
+        box-shadow:var(--simaksi-shadow);
     }
-    .gunung-card:hover{ transform:translateY(-4px); box-shadow:var(--dash-shadow-hover); }
-    .gunung-card .thumb{ width:100%; height:130px; object-fit:cover; display:block; }
-    .gunung-card-body{ padding:1.1rem; }
-    .gunung-card-body h5{ font-size:1rem; font-weight:700; margin-bottom:.3rem; color:var(--dash-text); }
-    .gunung-card-body p{ font-size:.85rem; color:var(--dash-muted); margin-bottom:.3rem; }
-    .gunung-card-body small{ color:var(--dash-primary); font-weight:600; }
+    .gunung-card .thumb{ width:100%; height:128px; object-fit:cover; display:block; background:var(--simaksi-bg); }
+    .gunung-card-body{ padding:var(--simaksi-space-4); }
+    .gunung-card-body h3{ font-size:var(--simaksi-fs-base); font-weight:700; margin-bottom:var(--simaksi-space-1); color:var(--simaksi-text); }
+    .gunung-card-body p{ font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); margin-bottom:var(--simaksi-space-1); }
+    .gunung-card-body small{ color:var(--simaksi-accent); font-weight:600; }
 
-    /* ---------- History table ---------- */
-    .history-table-wrap{ background:#fff; border:1px solid var(--dash-border); border-radius:var(--dash-radius); box-shadow:var(--dash-shadow); overflow-x:auto; }
-    .history-table{ width:100%; border-collapse:separate; border-spacing:0; margin-bottom:0; }
-    .history-table thead th{
-        font-size:.76rem; text-transform:uppercase; letter-spacing:.05em;
-        color:var(--dash-muted); font-weight:700; padding:1rem 1.25rem;
-        border-bottom:1px solid var(--dash-border); text-align:left; white-space:nowrap;
+    /* ---------- Row action (history table; table itself uses shared .table/.table-stack) ---------- */
+    .btn-row-action{
+        display:inline-flex; align-items:center; justify-content:center; gap:var(--simaksi-space-2);
+        min-height:var(--simaksi-touch);
+        background:var(--simaksi-card); border:1px solid var(--simaksi-border); color:var(--simaksi-text);
+        font-weight:600; font-size:var(--simaksi-fs-sm); padding:var(--simaksi-space-2) var(--simaksi-space-3); border-radius:var(--simaksi-radius-control);
+        text-decoration:none; transition:border-color .15s ease, color .15s ease;
     }
-    .history-table tbody td{
-        padding:1rem 1.25rem; font-size:.92rem; border-bottom:1px solid rgba(15,23,42,.05);
-        vertical-align:middle;
-    }
-    .history-table tbody tr:last-child td{ border-bottom:0; }
-    .history-table tbody tr:hover{ background:var(--dash-primary-soft); }
-    .history-table .btn-row-action{
-        display:inline-flex; align-items:center; gap:.4rem;
-        background:#fff; border:1px solid var(--dash-border); color:var(--dash-text);
-        font-weight:600; font-size:.82rem; padding:.4rem .85rem; border-radius:999px;
-        text-decoration:none; transition:all .15s ease;
-    }
-    .history-table .btn-row-action:hover{ border-color:var(--dash-primary); color:var(--dash-primary); }
+    .btn-row-action:hover{ border-color:var(--simaksi-primary); color:var(--simaksi-accent); }
 
-    /* ---------- Timeline ---------- */
-    .timeline{ position:relative; padding-left:2.1rem; }
-    .timeline::before{
-        content:""; position:absolute; left:12px; top:6px; bottom:6px; width:2px;
-        background:rgba(15,23,42,.08);
-    }
-    .timeline-item{ position:relative; padding-bottom:1.5rem; }
-    .timeline-item:last-child{ padding-bottom:0; }
-    .timeline-item .timeline-marker{
-        position:absolute; left:-2.1rem; top:2px; width:26px; height:26px; border-radius:50%;
-        display:flex; align-items:center; justify-content:center; font-size:.75rem;
-        background:#fff; border:2px solid var(--dash-primary); color:var(--dash-primary);
-    }
-    .timeline-item.is-rejected .timeline-marker{ border-color:#dc3545; color:#dc3545; }
-    .timeline-item.is-approved .timeline-marker{ background:var(--dash-primary); color:#fff; }
-    .timeline-item .timeline-title{ font-weight:700; font-size:.92rem; color:var(--dash-text); }
-    .timeline-item .timeline-meta{ font-size:.8rem; color:var(--dash-muted); }
+    /* Timeline styles live in partials/simaksi-tokens (shared with pendaftaran.edit) */
 
     /* ---------- Card wrapper generic (progress / timeline container) ---------- */
     .dash-card{
-        background:#fff; border:1px solid var(--dash-border); border-radius:var(--dash-radius);
-        box-shadow:var(--dash-shadow); padding:1.75rem;
+        background:var(--simaksi-card); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card);
+        box-shadow:var(--simaksi-shadow); padding:var(--simaksi-space-6);
     }
+    .dash-card-title{ font-size:var(--simaksi-fs-base); }
 
     /* ---------- Footer ---------- */
-    .footer-dashboard{ text-align:center; color:#94a3b8; font-size:.85rem; padding-top:.5rem; }
+    .footer-dashboard{ text-align:center; color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); padding-top:var(--simaksi-space-2); }
 
     @media (max-width: 576px){
-        .dash-hero{ padding:1.5rem; }
-        .progress-stepper{ flex-wrap:wrap; }
-        .progress-step .step-label{ font-size:.72rem; }
-        .history-table thead th, .history-table tbody td{ padding:.75rem .9rem; }
+        .dash-wrap{ gap:var(--simaksi-space-6); }
+        .dash-hero{ padding:var(--simaksi-space-6) var(--simaksi-space-4) calc(var(--simaksi-space-6) + 16px); }
+        .dash-card{ padding:var(--simaksi-space-4); }
+        .progress-step .step-label{ font-size:var(--simaksi-fs-xs); }
     }
 </style>
 @endpush
@@ -191,25 +151,25 @@
 <div class="dash-wrap">
 
   {{-- ===================== HERO + GREETING ===================== --}}
-  <div class="dash-hero">
+  <header class="dash-hero simaksi-hero">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative">
       <div>
-        <div class="greeting">Selamat datang, {{ Auth::user()->name ?? 'Pendaki' }} 👋</div>
+        <h1 class="greeting text-break">Selamat datang, {{ Auth::user()->name ?? 'Pendaki' }} <i class="fa fa-hand" aria-hidden="true"></i></h1>
         <p class="subtitle">Kelola pendaftaran, pantau status, dan jelajahi gunung populer.</p>
       </div>
       <a href="{{ route('pendaftaran.create') }}" class="btn btn-hero fw-bold">
-        <i class="fa fa-file-pen me-2"></i> Isi Formulir SIMAKSI
+        <i class="fa fa-file-pen me-2" aria-hidden="true"></i> Isi Formulir SIMAKSI
       </a>
     </div>
-  </div>
+  </header>
 
   {{-- ===================== QUICK ACTION ===================== --}}
   <div>
     <div class="quick-action-row">
-      <a href="{{ route('pendaftaran.create') }}" class="quick-action"><i class="fa fa-file-pen"></i> Formulir Baru</a>
-      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-clock-rotate-left"></i> Riwayat Pendaftaran</a>
-      <a href="{{ route('gunung.index') }}" class="quick-action"><i class="fa fa-mountain"></i> Jelajahi Gunung</a>
-      <a href="{{ route('panduan') }}" class="quick-action"><i class="fa fa-book"></i> Panduan Pendakian</a>
+      <a href="{{ route('pendaftaran.create') }}" class="quick-action"><i class="fa fa-file-pen" aria-hidden="true"></i> Formulir Baru</a>
+      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i> Riwayat Pendaftaran</a>
+      <a href="{{ route('gunung.index') }}" class="quick-action"><i class="fa fa-mountain" aria-hidden="true"></i> Jelajahi Gunung</a>
+      <a href="{{ route('panduan') }}" class="quick-action"><i class="fa fa-book" aria-hidden="true"></i> Panduan Pendakian</a>
     </div>
   </div>
 
@@ -217,7 +177,7 @@
   <div class="row g-3">
     <div class="col-12 col-md-6 col-lg-3">
       <div class="status-card">
-        <div class="status-icon" style="background:#e8f0fe;color:#1e5ddf;"><i class="fa fa-clipboard-list"></i></div>
+        <div class="status-icon status-icon--info" aria-hidden="true"><i class="fa fa-clipboard-list"></i></div>
         <div>
           <div class="status-label">Total Pendaftaran</div>
           <div class="status-value">{{ $totalPendaftaran ?? 0 }}</div>
@@ -227,7 +187,7 @@
 
     <div class="col-12 col-md-6 col-lg-3">
       <div class="status-card">
-        <div class="status-icon" style="background:#fff3cd;color:#996c00;"><i class="fa fa-clock"></i></div>
+        <div class="status-icon status-icon--warning" aria-hidden="true"><i class="fa fa-clock"></i></div>
         <div>
           <div class="status-label">Menunggu Persetujuan</div>
           <div class="status-value">{{ $menunggu ?? 0 }}</div>
@@ -237,7 +197,7 @@
 
     <div class="col-12 col-md-6 col-lg-3">
       <div class="status-card">
-        <div class="status-icon" style="background:var(--dash-primary-soft);color:var(--dash-primary);"><i class="fa fa-check"></i></div>
+        <div class="status-icon status-icon--success" aria-hidden="true"><i class="fa fa-check"></i></div>
         <div>
           <div class="status-label">Disetujui</div>
           <div class="status-value">{{ $disetujui ?? 0 }}</div>
@@ -247,7 +207,7 @@
 
     <div class="col-12 col-md-6 col-lg-3">
       <div class="status-card">
-        <div class="status-icon" style="background:#fde2e1;color:#c0262d;"><i class="fa fa-wallet"></i></div>
+        <div class="status-icon status-icon--danger" aria-hidden="true"><i class="fa fa-wallet"></i></div>
         <div>
           <div class="status-label">Belum Bayar</div>
           <div class="status-value">{{ $belumBayar ?? 0 }}</div>
@@ -262,17 +222,17 @@
   @endphp
   @if($pendaftaranAktif)
     <div>
-      <div class="section-title">
-        <span class="icon-badge"><i class="fa fa-route"></i></span>
+      <h2 class="section-title">
+        <span class="icon-badge" aria-hidden="true"><i class="fa fa-route"></i></span>
         Progress Status Pendaftaran Terbaru
-      </div>
+      </h2>
       <div class="dash-card">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
           <div>
-            <div class="fw-bold" style="font-size:1.05rem;">{{ $pendaftaranAktif->rutePendakian->gunung->nama_gunung ?? 'Gunung' }}</div>
+            <div class="fw-bold dash-card-title">{{ $pendaftaranAktif->rutePendakian->gunung->nama_gunung ?? 'Gunung' }}</div>
             <small class="text-muted">Tanggal pendakian: {{ \Carbon\Carbon::parse($pendaftaranAktif->tanggal_pendakian)->format('d M Y') }}</small>
           </div>
-          <a href="{{ route('pendaftaran.edit', $pendaftaranAktif->id_pendaftaran) }}" class="quick-action"><i class="fa fa-eye"></i> Lihat Detail</a>
+          <a href="{{ route('pendaftaran.edit', $pendaftaranAktif->id_pendaftaran) }}" class="quick-action"><i class="fa fa-eye" aria-hidden="true"></i> Lihat Detail</a>
         </div>
 
         @php
@@ -313,10 +273,10 @@
   {{-- ===================== STATUS PEMINJAMAN ALAT ===================== --}}
   @if($pendaftaranSaya->whereNotNull('peminjaman_id')->count() > 0)
     <div>
-      <div class="section-title">
-        <span class="icon-badge"><i class="fa fa-toolbox"></i></span>
+      <h2 class="section-title">
+        <span class="icon-badge" aria-hidden="true"><i class="fa fa-toolbox"></i></span>
         Status Peminjaman Alat
-      </div>
+      </h2>
       <div class="row g-3">
         @foreach($pendaftaranSaya->whereNotNull('peminjaman_id') as $pendaftaran)
           <div class="col-12 col-md-6 col-lg-4">
@@ -333,7 +293,7 @@
                   <span class="badge bg-secondary rounded-pill px-3 py-2 fw-bold">Unknown</span>
                 @endif
               </div>
-              <div class="fw-bold" style="font-size:1.05rem;">{{ $pendaftaran->rutePendakian->gunung->nama_gunung ?? 'Unknown' }}</div>
+              <div class="fw-bold dash-card-title">{{ $pendaftaran->rutePendakian->gunung->nama_gunung ?? 'Unknown' }}</div>
               <small class="text-muted">{{ \Carbon\Carbon::parse($pendaftaran->tanggal_pendakian)->format('Y-m-d') }}</small>
             </div>
           </div>
@@ -381,16 +341,16 @@
     }
   @endphp
   <div>
-    <div class="section-title">
-      <span class="icon-badge"><i class="fa fa-fire"></i></span>
+    <h2 class="section-title">
+      <span class="icon-badge" aria-hidden="true"><i class="fa fa-fire"></i></span>
       Gunung Populer Minggu Ini
-    </div>
+    </h2>
     <div class="gunung-list">
       @forelse($gunungPopuler as $gunung)
         <div class="gunung-card">
-          <img class="thumb" src="{{ asset_gunung_img($gunung->nama_gunung) }}" alt="{{ $gunung->nama_gunung }}">
+          <img class="thumb" src="{{ asset_gunung_img($gunung->nama_gunung) }}" alt="{{ $gunung->nama_gunung }}" width="400" height="128" loading="lazy" decoding="async">
           <div class="gunung-card-body">
-            <h5>{{ $gunung->nama_gunung }}</h5>
+            <h3 class="text-break">{{ $gunung->nama_gunung }}</h3>
             <p>Ketinggian: {{ number_format($gunung->ketinggian, 0, ',', '.') }} mdpl</p>
             <small>{{ $gunung->pendaki_minggu_ini ?? 0 }} pendaki minggu ini</small>
           </div>
@@ -404,15 +364,16 @@
   {{-- ===================== RIWAYAT PENDAFTARAN ===================== --}}
   <div>
     <div class="section-head-row">
-      <div class="section-title">
-        <span class="icon-badge"><i class="fa fa-clock-rotate-left"></i></span>
+      <h2 class="section-title">
+        <span class="icon-badge" aria-hidden="true"><i class="fa fa-clock-rotate-left"></i></span>
         Riwayat Pendaftaran
-      </div>
-      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-list"></i> Lihat Semua</a>
+      </h2>
+      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-list" aria-hidden="true"></i> Lihat Semua</a>
     </div>
 
-    <div class="history-table-wrap">
-      <table class="history-table">
+    <div class="card-simaksi">
+      <div class="table-responsive">
+      <table class="table table-hover align-middle table-stack">
         <thead>
           <tr>
             <th>Gunung</th>
@@ -425,9 +386,9 @@
         <tbody>
           @forelse($pendaftaranSaya->take(8) as $p)
             <tr>
-              <td class="fw-semibold">{{ $p->rutePendakian->gunung->nama_gunung ?? '-' }}</td>
-              <td>{{ \Carbon\Carbon::parse($p->tanggal_pendakian)->format('d M Y') }}</td>
-              <td>
+              <td class="fw-semibold" data-label="Gunung">{{ $p->rutePendakian->gunung->nama_gunung ?? '-' }}</td>
+              <td data-label="Tanggal Pendakian">{{ \Carbon\Carbon::parse($p->tanggal_pendakian)->format('d M Y') }}</td>
+              <td data-label="Status">
                 @if($p->status == 'disetujui')
                   <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">Disetujui</span>
                 @elseif($p->status == 'ditolak')
@@ -436,18 +397,18 @@
                   <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2">Menunggu</span>
                 @endif
               </td>
-              <td>
+              <td data-label="Pembayaran">
                 @if($p->status_pembayaran == 'lunas')
                   <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">Lunas</span>
                 @else
                   <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2">Belum</span>
                 @endif
               </td>
-              <td>
+              <td class="table-stack-actions">
                 @if($p->status == 'disetujui')
-                  <a href="{{ route('pendaftaran.cetak', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-download"></i> Cetak</a>
+                  <a href="{{ route('pendaftaran.cetak', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-download" aria-hidden="true"></i> Cetak</a>
                 @else
-                  <a href="{{ route('pendaftaran.edit', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-eye"></i> Detail</a>
+                  <a href="{{ route('pendaftaran.edit', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-eye" aria-hidden="true"></i> Detail</a>
                 @endif
               </td>
             </tr>
@@ -456,15 +417,16 @@
           @endforelse
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 
   {{-- ===================== ACTIVITY TIMELINE ===================== --}}
   <div>
-    <div class="section-title">
-      <span class="icon-badge"><i class="fa fa-timeline"></i></span>
+    <h2 class="section-title">
+      <span class="icon-badge" aria-hidden="true"><i class="fa fa-timeline"></i></span>
       Aktivitas Terbaru
-    </div>
+    </h2>
     <div class="dash-card">
       <div class="timeline">
         @forelse($pendaftaranSaya->take(6) as $p)
