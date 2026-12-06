@@ -2,6 +2,14 @@
 
 @section('title', 'Daftar Pendaftaran SIMAKSI')
 
+@push('styles')
+<style>
+    .pendaftaran-thumb{width:56px; height:56px; border-radius:var(--simaksi-radius-control); object-fit:cover; flex-shrink:0;}
+    .pendaftaran-actions .btn{white-space:nowrap;}
+    .min-w-0{min-width:0;}
+</style>
+@endpush
+
 @section('content')
 
 <div class="app-content">
@@ -113,10 +121,8 @@
                     <thead>
                         <tr>
                             <th class="text-muted">#</th>
-                            <th class="text-muted">Pendaftar</th>
-                            <th class="text-muted">Gunung</th>
-                            <th class="text-muted">Rute</th>
-                            <th class="text-muted">Tanggal</th>
+                            <th class="text-muted">Gunung &amp; rute</th>
+                            <th class="text-muted">Jadwal</th>
                             <th class="text-muted">Status</th>
                             <th class="text-muted">Pembayaran</th>
                             <th class="text-muted">Aksi</th>
@@ -125,34 +131,19 @@
                     <tbody>
                         @forelse($pendaftarans as $p)
                             <tr>
-                                <td class="fw-bold" data-label="#">#{{ $loop->iteration }}</td>
-                                <td data-label="Pendaftar">
+                                <td class="fw-bold text-muted" data-label="#">{{ $loop->iteration }}</td>
+                                <td data-label="Gunung &amp; rute">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="simaksi-avatar-40" aria-hidden="true">
-                                            <i class="fas fa-user"></i>
-                                        </div>
-                                        <div>
-                                            <div class="fw-semibold">{{ $p->user->nama_lengkap ?? $p->user->name ?? '-' }}</div>
-                                            @if($p->tanggal_turun)
-                                                <div class="small text-muted">Turun: {{ \Carbon\Carbon::parse($p->tanggal_turun)->format('d M Y') }}</div>
-                                            @else
-                                                <div class="small text-muted">Turun: -</div>
-                                            @endif
+                                        <img src="{{ $p->rutePendakian?->gambar_url ?? asset('images/gunung/default.jpg') }}" alt="" class="pendaftaran-thumb" width="56" height="56" loading="lazy" decoding="async">
+                                        <div class="min-w-0">
+                                            <div class="fw-semibold text-break">{{ $p->rutePendakian->gunung->nama_gunung ?? '-' }}</div>
+                                            <div class="small text-muted text-break">Jalur {{ $p->rutePendakian->nama_rute ?? '-' }}</div>
                                         </div>
                                     </div>
                                 </td>
-                                <td data-label="Gunung">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <i class="fas fa-mountain simaksi-icon" aria-hidden="true"></i>
-                                        <span class="fw-semibold">{{ $p->rutePendakian->gunung->nama_gunung ?? '-' }}</span>
-                                    </div>
-                                </td>
-                                <td data-label="Rute">
-                                    <span class="fw-semibold text-muted">{{ $p->rutePendakian->nama_rute ?? '-' }}</span>
-                                </td>
-                                <td data-label="Tanggal">
-                                    <div class="fw-semibold">{{ \Carbon\Carbon::parse($p->tanggal_pendakian)->format('d M Y') }}</div>
-                                    <div class="small text-muted">{{ $p->jumlah_pendaki ?? 1 }} orang</div>
+                                <td data-label="Jadwal">
+                                    <div class="fw-semibold text-nowrap">{{ \App\Support\Tanggal::rentang($p->tanggal_pendakian, $p->tanggal_turun) }}</div>
+                                    <div class="small text-muted">{{ $p->jumlah_pendaki ?? 1 }} pendaki</div>
                                 </td>
                                 <td data-label="Status">
                                     @if($p->status == 'disetujui')
@@ -174,7 +165,7 @@
                                     @endif
                                 </td>
                                 <td class="table-stack-actions" data-label="Aksi">
-                                    <div class="d-flex flex-wrap gap-2">
+                                    <div class="d-flex flex-wrap gap-2 pendaftaran-actions">
                                         @if($p->status_pembayaran !== 'lunas' && $p->status !== 'ditolak')
                                             <a href="{{ route('pendaftaran.bayar', $p->id_pendaftaran) }}" class="btn btn-simaksi-primary btn-sm">
                                                 <i class="fas fa-credit-card me-1" aria-hidden="true"></i> Bayar
@@ -182,7 +173,7 @@
                                         @endif
                                         @if($p->status == 'disetujui')
                                             <a href="{{ route('pendaftaran.cetak', $p->id_pendaftaran) }}" class="btn btn-outline-primary btn-sm">
-                                                <i class="fas fa-download me-1" aria-hidden="true"></i> Cetak PDF
+                                                <i class="fas fa-download me-1" aria-hidden="true"></i> Cetak
                                             </a>
                                         @else
                                             <a href="{{ route('pendaftaran.edit', $p->id_pendaftaran) }}" class="btn btn-outline-primary btn-sm">
@@ -194,7 +185,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5">
+                                <td colspan="6" class="text-center py-5">
                                     <div class="text-center">
                                         <i class="fas fa-inbox fa-3x text-muted mb-3" aria-hidden="true"></i>
                                         <div class="fw-bold">Belum ada data pendaftaran.</div>

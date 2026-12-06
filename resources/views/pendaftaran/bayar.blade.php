@@ -2,120 +2,94 @@
 
 @section('title', 'Pembayaran SIMAKSI')
 
+@push('styles')
+<style>
+    .bayar-trip-photo{height:160px;}
+    .bayar-facts{display:grid; grid-template-columns:auto 1fr; gap:var(--simaksi-space-2) var(--simaksi-space-4); margin:0;}
+    .bayar-facts dt{font-weight:500; color:var(--simaksi-muted, #6b7280);}
+    .bayar-facts dd{margin:0; font-weight:600; text-align:right;}
+    .bayar-bill-row{display:flex; justify-content:space-between; gap:var(--simaksi-space-3); padding:var(--simaksi-space-2) 0;}
+    .bayar-total{display:flex; justify-content:space-between; align-items:baseline; gap:var(--simaksi-space-3); border-top:1px dashed var(--simaksi-border); margin-top:var(--simaksi-space-2); padding-top:var(--simaksi-space-3);}
+    .bayar-total .amount{font-size:1.75rem; font-weight:800; color:var(--simaksi-primary);}
+</style>
+@endpush
+
 @section('content')
+@php
+    $rute = $pendaftaran->rutePendakian;
+    $rupiah = fn ($n) => 'Rp '.number_format((int) $n, 0, ',', '.');
+@endphp
 
 <div class="app-content">
-
-    {{-- ===================== Page Heading + Breadcrumb ===================== --}}
     <div class="page-heading">
-        <div class="breadcrumb-simaksi">
+        <nav class="breadcrumb-simaksi" aria-label="Breadcrumb">
             <a href="{{ route('dashboard') }}">Home</a>
-            <span class="mx-2">/</span>
-            <span>SIMAKSI</span>
-            <span class="mx-2">/</span>
-            <span class="fw-semibold">Pembayaran</span>
-        </div>
-        <h1 class="fw-bold">💳 Pembayaran SIMAKSI</h1>
-        <p class="mb-0">Invoice modern untuk menyelesaikan pembayaran pendaftaran Anda.</p>
+            <span class="mx-2" aria-hidden="true">/</span>
+            <a href="{{ route('pendaftaran.index') }}">Pendaftaran</a>
+            <span class="mx-2" aria-hidden="true">/</span>
+            <span class="fw-semibold" aria-current="page">Pembayaran</span>
+        </nav>
+        <h1 class="fw-bold">Pembayaran SIMAKSI</h1>
+        <p class="mb-0">Selesaikan pembayaran agar pendaftaran Anda bisa diverifikasi petugas.</p>
     </div>
 
-    <div class="row g-3 align-items-start">
-
-        <div class="col-12">
-            <div class="card-simaksi overflow-hidden">
-                <div class="card-header">
-                    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge bg-primary bg-opacity-10 text-success border border-success border-opacity-25">
-                                <i class="fa fa-receipt me-1"></i>Invoice
-                            </span>
-                            <div class="fw-bold">#{{ $pendaftaran->id_pendaftaran }}</div>
-                        </div>
-                        <div>
-                            <a href="{{ route('pendaftaran.index') }}" class="btn btn-outline-primary btn-sm">
-                                <i class="fa fa-arrow-left me-2"></i>Kembali
-                            </a>
-                        </div>
-                    </div>
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-7">
+            <section class="card-simaksi overflow-hidden" aria-labelledby="bayarTripTitle">
+                <div class="simaksi-media bayar-trip-photo">
+                    <img src="{{ $rute?->gambar_url ?? asset('images/gunung/default.jpg') }}" alt="" class="w-100 h-100 simaksi-cover" width="960" height="160">
                 </div>
+                <div class="p-4">
+                    <div class="text-muted simaksi-fs-sm mb-1">Pendaftaran #{{ $pendaftaran->id_pendaftaran }}</div>
+                    <h2 id="bayarTripTitle" class="h4 fw-bold mb-1 text-break">{{ $rute->gunung->nama_gunung ?? '-' }}</h2>
+                    <div class="text-muted mb-4 text-break">Jalur {{ $rute->nama_rute ?? '-' }}</div>
 
-                <div class="card-body">
-                    {{-- ===================== Invoice Header ===================== --}}
-                    <div class="row g-3">
-                        <div class="col-12 col-lg-7">
-                            <div class="d-flex flex-column gap-2">
-                                <div class="d-flex align-items-start justify-content-between gap-3">
-                                    <div>
-                                        <div class="text-muted small">Nama Gunung</div>
-                                        <div class="fw-bold fs-5">{{ $pendaftaran->rutePendakian->gunung->nama_gunung ?? '-' }}</div>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="text-muted small">Tanggal</div>
-                                        <div class="fw-bold">{{ \Carbon\Carbon::parse($pendaftaran->tanggal_pendakian)->format('d M Y') }}</div>
-                                    </div>
-                                </div>
-
-                                <div class="d-flex align-items-start justify-content-between gap-3">
-                                    <div>
-                                        <div class="text-muted small">Rute</div>
-                                        <div class="fw-semibold">{{ $pendaftaran->rutePendakian->nama_rute ?? '-' }}</div>
-                                    </div>
-                                    <div class="text-end">
-                                        <div class="text-muted small">Status Pembayaran</div>
-                                        <div>
-                                            @if(($pendaftaran->status_pembayaran ?? null) === 'lunas' || ($pendaftaran->status_pembayaran ?? null) === 'paid')
-                                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-                                                    <i class="fa fa-check me-1"></i>Lunas
-                                                </span>
-                                            @else
-                                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
-                                                    <i class="fa fa-hourglass-half me-1"></i>Belum Lunas
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="alert alert-info border-0 mb-0">
-                                    <div class="fw-bold mb-1"><i class="fa fa-lock me-2" aria-hidden="true"></i>Metode Pembayaran</div>
-                                    <div class="small mb-0">Transfer bank (virtual account), e-wallet, kartu, atau gerai retail melalui Midtrans. Status pembayaran diperbarui otomatis setelah dana diterima.</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="col-12 col-lg-5">
-                            <div class="card" style="border:1px solid var(--simaksi-border); border-radius:16px;">
-                                <div class="card-body">
-                                    <div class="text-muted small mb-1">Total Pembayaran</div>
-                                    <div class="fw-bold" style="font-size:1.9rem; color:var(--simaksi-primary);">
-                                        Rp{{ number_format($pendaftaran->total_biaya ?? ($pendaftaran->rutePendakian->harga ?? 0), 0, ',', '.') }}
-                                    </div>
-
-                                    <div class="d-grid gap-2 mt-4">
-                                        <button id="pay-button" class="btn btn-simaksi-primary text-white fw-bold">
-                                            <i class="fa fa-credit-card me-2"></i>Bayar
-                                        </button>
-                                        <button type="button" class="btn btn-outline-primary fw-bold" onclick="window.location='{{ route('pendaftaran.index') }}'">
-                                            <i class="fa fa-arrow-left me-2"></i>Kembali
-                                        </button>
-                                    </div>
-
-                                    <div class="text-center mt-3 small text-muted">
-                                        <i class="fa fa-shield-halved me-1" style="color:var(--simaksi-primary);"></i>
-                                        Pembayaran aman dan terenkripsi
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- ===================== Hidden values / placeholders for logic ===================== --}}
+                    <dl class="bayar-facts">
+                        <dt>Jadwal</dt>
+                        <dd class="text-nowrap">{{ \App\Support\Tanggal::rentang($pendaftaran->tanggal_pendakian, $pendaftaran->tanggal_turun) }}</dd>
+                        <dt>Jumlah pendaki</dt>
+                        <dd>{{ $pendaftaran->jumlah_pendaki ?? 1 }} orang</dd>
+                        <dt>Pembayaran</dt>
+                        <dd><span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Belum dibayar</span></dd>
+                    </dl>
                 </div>
-            </div>
+            </section>
         </div>
 
-    </div>
+        <div class="col-12 col-lg-5">
+            <section class="card-simaksi p-4" aria-labelledby="bayarBillTitle">
+                <h2 id="bayarBillTitle" class="h5 fw-bold mb-3">Rincian biaya</h2>
 
+                <div class="bayar-bill-row">
+                    <span>Biaya SIMAKSI</span>
+                    <span class="fw-semibold">{{ $rupiah($biayaSimaksi) }}</span>
+                </div>
+                @if($biayaAlat > 0)
+                    <div class="bayar-bill-row">
+                        <span>Peminjaman alat</span>
+                        <span class="fw-semibold">{{ $rupiah($biayaAlat) }}</span>
+                    </div>
+                @endif
+                <div class="bayar-total">
+                    <span class="fw-semibold">Total</span>
+                    <span class="amount">{{ $rupiah($biayaSimaksi + $biayaAlat) }}</span>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button id="pay-button" type="button" class="btn btn-simaksi-primary text-white fw-bold btn-lg">
+                        <i class="fa fa-lock me-2" aria-hidden="true"></i>Bayar {{ $rupiah($biayaSimaksi + $biayaAlat) }}
+                    </button>
+                </div>
+                <p class="text-muted simaksi-fs-sm mt-3 mb-0">
+                    Diproses aman oleh Midtrans: transfer bank (virtual account), e-wallet, kartu, atau gerai retail.
+                    Status berubah menjadi lunas otomatis setelah dana diterima.
+                </p>
+
+                <hr class="my-4">
+                <a href="{{ route('pendaftaran.index') }}" class="btn btn-outline-primary w-100"><i class="fa fa-arrow-left me-2" aria-hidden="true"></i>Kembali ke daftar pendaftaran</a>
+            </section>
+        </div>
+    </div>
 </div>
 
 {{-- ===== Keep Midtrans Snap logic identical ===== --}}

@@ -85,8 +85,8 @@ class UserPagesTest extends TestCase
         $this->assertStringContainsString('data-label="Status"', $html);
         $this->assertStringContainsString('data-label="Aksi"', $html);
         $this->assertMatchesRegularExpression('/class="[^"]*\bpage-heading-actions\b/', $html);
-        $this->assertSame(8, preg_match_all('/<th[\s>]/', $html));
-        $this->assertSame(8, substr_count($this->firstBodyRow($html), 'data-label='));
+        $this->assertSame(6, preg_match_all('/<th[\s>]/', $html));
+        $this->assertSame(6, substr_count($this->firstBodyRow($html), 'data-label='));
     }
 
     public function test_pendaftaran_index_empty_state(): void
@@ -95,7 +95,7 @@ class UserPagesTest extends TestCase
 
         $this->actingAs($other)->get('/pendaftaran')
             ->assertOk()
-            ->assertSee('colspan="8"', false)
+            ->assertSee('colspan="6"', false)
             ->assertSee('Belum ada data pendaftaran.');
     }
 

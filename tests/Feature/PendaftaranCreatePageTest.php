@@ -108,8 +108,33 @@ class PendaftaranCreatePageTest extends TestCase
         $this->assertStringNotContainsString('$(document)', $this->createPage());
     }
 
-    public function test_create_sections_are_headings(): void
+    public function test_form_sections_follow_the_order_a_climber_fills_them_in(): void
     {
-        $this->assertSame(6, substr_count($this->createPage(), '<h2 class="h6'));
+        $html = $this->createPage();
+        preg_match_all('#<h2 class="h6[^"]*"[^>]*>(.*?)</h2>#s', $html, $m);
+        $titles = array_map(fn ($t) => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($t)))), $m[1]);
+
+        $this->assertSame(
+            ['Tujuan & jadwal', 'Pendaki utama', 'Rombongan & biaya', 'Anggota rombongan', 'Sewa alat (opsional)', 'Ringkasan biaya', 'Persetujuan'],
+            $titles
+        );
+    }
+
+    public function test_identity_fields_have_real_labels(): void
+    {
+        $html = $this->createPage();
+
+        foreach (['foto_identitas', 'no_identitas', 'jenis_kelamin', 'usia'] as $id) {
+            $this->assertMatchesRegularExpression('#<label[^>]*for="'.$id.'"#', $html, $id);
+            $this->assertMatchesRegularExpression('#<(input|select)[^>]*id="'.$id.'"#', $html, $id);
+        }
+    }
+
+    public function test_equipment_outage_is_not_shown_as_an_error(): void
+    {
+        $html = $this->createPage();
+
+        $this->assertStringNotContainsString('text-danger">Gagal memuat daftar alat', $html);
+        $this->assertStringContainsString('tetap bisa mendaftar tanpa menyewa alat', $html);
     }
 }

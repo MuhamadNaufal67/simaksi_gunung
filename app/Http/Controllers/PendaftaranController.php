@@ -231,7 +231,7 @@ class PendaftaranController extends Controller
                 ->with('error', 'Transaksi pembayaran gagal dibuat. Silakan coba lagi beberapa saat lagi.');
         }
 
-        return view('pendaftaran.bayar', compact('pendaftaran', 'snapToken'));
+        return view('pendaftaran.bayar', compact('pendaftaran', 'snapToken', 'biayaSimaksi', 'biayaAlat'));
     }
 
     /**
@@ -416,14 +416,15 @@ class PendaftaranController extends Controller
 
         $pendaftaran = Pendaftaran::findOrFail($id);
 
+        // Stored lowercase like the other writers (admin status form, Midtrans callback, webhook).
         $dirty = false;
-        if ($request->has('status') && $pendaftaran->status !== $request->status) {
-            $pendaftaran->status = $request->status;
+        if ($request->filled('status') && $pendaftaran->status !== strtolower($request->status)) {
+            $pendaftaran->status = strtolower($request->status);
             $dirty = true;
         }
 
-        if ($request->has('status_pembayaran') && $pendaftaran->status_pembayaran !== $request->status_pembayaran) {
-            $pendaftaran->status_pembayaran = $request->status_pembayaran;
+        if ($request->filled('status_pembayaran') && $pendaftaran->status_pembayaran !== strtolower($request->status_pembayaran)) {
+            $pendaftaran->status_pembayaran = strtolower($request->status_pembayaran);
             $dirty = true;
         }
 

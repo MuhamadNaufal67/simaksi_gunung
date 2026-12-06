@@ -169,6 +169,22 @@ class PembayaranFlowTest extends TestCase
         $this->assertStringStartsWith('SIMAKSI-'.$this->unpaid->id_pendaftaran.'-', $this->snapCalls[0]['transaction_details']['order_id']);
     }
 
+    public function test_pay_page_itemises_the_bill_and_the_trip(): void
+    {
+        $this->useSnap('snap-token-later');
+        $this->unpaid->update(['biaya_alat' => 10000, 'tanggal_pendakian' => '2026-12-13', 'tanggal_turun' => '2026-12-15']);
+
+        $html = $this->actingAs($this->owner)->get('/bayar/'.$this->unpaid->id_pendaftaran)->assertOk()->getContent();
+
+        $this->assertStringContainsString('Rp 40.000', $html);   // SIMAKSI part
+        $this->assertStringContainsString('Rp 10.000', $html);   // equipment part
+        $this->assertStringContainsString('Rp 50.000', $html);   // total
+        $this->assertStringContainsString('13–15 Des 2026', $html);
+        $this->assertStringContainsString('Jalur Kersik Tuo', $html);
+        $this->assertStringNotContainsString('💳', $html);
+        $this->assertSame(1, substr_count($html, '>Kembali'));
+    }
+
     public function test_pay_page_of_someone_elses_registration_is_not_found(): void
     {
         $this->useSnap('snap-token-later');
@@ -209,6 +225,18 @@ class PembayaranFlowTest extends TestCase
         $this->actingAs($this->owner)->get('/pendaftaran')
             ->assertOk()
             ->assertSee(route('pendaftaran.bayar', $this->unpaid->id_pendaftaran), false);
+    }
+
+    public function test_registration_list_has_no_redundant_climber_column_and_indonesian_dates(): void
+    {
+        $this->unpaid->update(['tanggal_pendakian' => '2026-12-13', 'tanggal_turun' => '2026-12-15']);
+
+        $html = $this->actingAs($this->owner)->get('/pendaftaran')->assertOk()->getContent();
+        preg_match('#<thead>(.*?)</thead>#s', $html, $head);
+        $labels = array_map(fn ($l) => trim(html_entity_decode(strip_tags($l))), preg_split('#</th>#', $head[1], -1, PREG_SPLIT_NO_EMPTY));
+
+        $this->assertSame(['#', 'Gunung & rute', 'Jadwal', 'Status', 'Pembayaran', 'Aksi'], array_values(array_filter($labels)));
+        $this->assertStringContainsString('13–15 Des 2026', $html);
     }
 
     // ---------- Midtrans callback ----------
@@ -263,7 +291,16 @@ class PembayaranFlowTest extends TestCase
             ->put('/admin/pendaftaran/'.$this->unpaid->id_pendaftaran, ['status' => 'Disetujui'])
             ->assertRedirect();
 
-        $this->assertSame('Disetujui', $this->unpaid->fresh()->status);
+        // stored lowercase, like every other status writer, so the climber's list and PDF recognise it
+        $this->assertSame('disetujui', $this->unpaid->fresh()->status);
+    }
+
+    public function test_admin_marking_paid_is_stored_like_midtrans_does(): void
+    {
+        $this->actingAs($this->admin)
+            ->put('/admin/pendaftaran/'.$this->unpaid->id_pendaftaran, ['status_pembayaran' => 'Lunas']);
+
+        $this->assertSame('lunas', $this->unpaid->fresh()->status_pembayaran);
     }
 
     // ---------- dashboard ----------
