@@ -243,9 +243,12 @@
 
 {{-- ===================== JS business logic tetap ada & DOM ids tetap sama ===================== --}}
 <script>
-$(document).ready(function(){
-    // no-op placeholder to preserve existing build if jQuery exists.
-});
+// jQuery is not loaded on this page; guard the placeholder so it no longer throws "$ is not defined".
+if (window.jQuery) {
+    window.jQuery(function () {
+        // no-op placeholder to preserve existing build if jQuery exists.
+    });
+}
 </script>
 
 {{-- NOTE: Business logic script dipertahankan dari file lama. Pastikan id/name tetap identik. --}}
@@ -693,8 +696,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // 🔹 FETCH RUTE BERDASARKAN GUNUNG (UNTUK FORM MANUAL)
     // ==========================================================
     if (isManualForm && ruteSelect) {
-        gunungSelect.addEventListener('change', function() {
-            const gunungId = this.value;
+        // Each call bumps this; a response for an older choice is ignored.
+        let ruteRequest = 0;
+
+        function loadRute(gunungId) {
+            const request = ++ruteRequest;
 
             ruteSelect.innerHTML = '<option value="">Memuat...</option>';
             hargaInput.value = '0';
@@ -713,6 +719,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return res.json();
                 })
                 .then(data => {
+                    if (request !== ruteRequest) return;
                     ruteSelect.innerHTML = '<option value="">-- Pilih Rute --</option>';
 
                     if (data.length === 0) {
@@ -733,11 +740,23 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 })
                 .catch(err => {
+                    if (request !== ruteRequest) return;
                     console.error('Error:', err);
                     ruteSelect.innerHTML = '<option value="">Gagal memuat rute</option>';
                     alert('⚠️ Gagal memuat data rute. Silakan coba lagi.');
                 });
+        }
+
+        gunungSelect.addEventListener('change', function() {
+            loadRute(this.value);
         });
+
+        // This listener is attached on DOMContentLoaded, which waits for the CDN scripts (snap.js,
+        // Bootstrap). The form is usable before that, so a gunung chosen earlier - or restored by the
+        // browser on reload/back - never fired a change we could hear. Load its routes now.
+        if (gunungSelect.value) {
+            loadRute(gunungSelect.value);
+        }
 
         ruteSelect.addEventListener('change', function() {
             const selectedOption = this.options[this.selectedIndex];
