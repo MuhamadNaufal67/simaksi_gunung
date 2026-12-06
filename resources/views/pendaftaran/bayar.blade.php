@@ -76,11 +76,9 @@
                                     </div>
                                 </div>
 
-                                {{-- Midtrans / VA info (tampilan saja) --}}
-                                <div class="alert alert-info border-0">
-                                    <div class="fw-bold mb-1"><i class="fa fa-lock me-2"></i>Metode Pembayaran</div>
-                                    <div class="small text-muted mb-1">VA / Midtrans akan diproses oleh sistem.</div>
-                                    <div class="fw-semibold">Token SNAP: <span class="text-muted">{{ $snapToken ? 'tersedia' : '-' }}</span></div>
+                                <div class="alert alert-info border-0 mb-0">
+                                    <div class="fw-bold mb-1"><i class="fa fa-lock me-2" aria-hidden="true"></i>Metode Pembayaran</div>
+                                    <div class="small mb-0">Transfer bank (virtual account), e-wallet, kartu, atau gerai retail melalui Midtrans. Status pembayaran diperbarui otomatis setelah dana diterima.</div>
                                 </div>
                             </div>
                         </div>
@@ -129,36 +127,28 @@
 
 <script type="text/javascript">
   const payButton = document.getElementById('pay-button');
+  const listUrl = @json(route('pendaftaran.index'));
+  function payResult(icon, title, text, thenGoToList) {
+    Swal.fire({ icon, title, text, confirmButtonColor: '#15803d' })
+      .then(() => { if (thenGoToList) window.location.href = listUrl; });
+  }
   payButton.addEventListener('click', function () {
-    window.snap.pay('{{ $snapToken }}', {
-      onSuccess: function(result){
-        Swal.fire({
-          icon: 'success',
-          title: 'Pembayaran Berhasil',
-          text: 'Silakan tunggu persetujuan admin untuk mencetak formulir SIMAKSI.',
-          confirmButtonColor: '#28a745'
-        }).then(() => { window.location.href = '/pendaftaran'; });
+    if (!window.snap || typeof window.snap.pay !== 'function') {
+      payResult('warning', 'Pembayaran belum bisa dibuka', 'Muat ulang halaman ini lalu coba lagi.', false);
+      return;
+    }
+    window.snap.pay(@json($snapToken), {
+      onSuccess: function(){
+        payResult('success', 'Pembayaran diterima', 'Status pembayaran diperbarui otomatis, lalu pendaftaran Anda diverifikasi admin.', true);
       },
-      onPending: function(result){
-        Swal.fire({
-          icon: 'info',
-          title: 'Menunggu Pembayaran',
-          text: 'Transaksi kamu masih menunggu penyelesaian.',
-        });
+      onPending: function(){
+        payResult('info', 'Menunggu pembayaran', 'Selesaikan pembayaran sesuai instruksi. Status diperbarui otomatis setelah dana diterima.', true);
       },
-      onError: function(result){
-        Swal.fire({
-          icon: 'error',
-          title: 'Pembayaran Gagal',
-          text: 'Terjadi kesalahan saat memproses pembayaran. Coba lagi ya.'
-        });
+      onError: function(){
+        payResult('error', 'Pembayaran gagal', 'Pembayaran tidak berhasil diproses. Silakan coba lagi.', false);
       },
       onClose: function(){
-        Swal.fire({
-          icon: 'warning',
-          title: 'Pembayaran Belum Selesai',
-          text: 'Kamu menutup popup sebelum pembayaran selesai.'
-        });
+        payResult('warning', 'Pembayaran belum selesai', 'Anda menutup jendela pembayaran. Tekan Bayar untuk melanjutkan.', false);
       }
     });
   });

@@ -383,9 +383,23 @@ document.addEventListener("DOMContentLoaded", function () {
             : submitButtonDefaultHtml;
     }
 
+    // The registration is saved once a Snap token exists; whatever happens in the popup, the list is where
+    // the climber sees its status and can pay again (a resubmitted form would clash on no_identitas).
+    function showPaymentResult(icon, title, text) {
+        const goToList = () => { window.location.href = "/pendaftaran"; };
+        if (window.Swal) {
+            Swal.fire({ icon, title, text, confirmButtonText: 'Lihat riwayat pendaftaran', confirmButtonColor: '#15803d', allowOutsideClick: false })
+                .then(goToList);
+        } else {
+            alert(title + "\n" + text);
+            goToList();
+        }
+    }
+
     function launchSnapPayment(snapToken, modalInstance = null) {
         if (!window.snap || typeof window.snap.pay !== 'function') {
-            alert("Layanan pembayaran tidak tersedia saat ini.");
+            showPaymentResult('warning', 'Pembayaran belum bisa dibuka',
+                'Pendaftaran Anda tersimpan tetapi belum dibayar. Lanjutkan pembayaran dari Riwayat Pendaftaran.');
             return;
         }
 
@@ -395,18 +409,20 @@ document.addEventListener("DOMContentLoaded", function () {
 
         window.snap.pay(snapToken, {
             onSuccess: function() {
-                alert("Pembayaran berhasil. Silakan tunggu persetujuan admin untuk mencetak formulir SIMAKSI.");
-                window.location.href = "/pendaftaran";
+                showPaymentResult('success', 'Pembayaran diterima',
+                    'Status pembayaran diperbarui otomatis, lalu pendaftaran Anda diverifikasi admin.');
             },
             onPending: function() {
-                alert("Pembayaran menunggu konfirmasi.");
-                window.location.href = "/pendaftaran";
+                showPaymentResult('info', 'Menunggu pembayaran',
+                    'Selesaikan pembayaran sesuai instruksi. Status diperbarui otomatis setelah dana diterima.');
             },
             onError: function() {
-                alert("Terjadi kesalahan saat pembayaran.");
+                showPaymentResult('error', 'Pembayaran gagal',
+                    'Pendaftaran Anda tersimpan tetapi belum dibayar. Coba bayar lagi dari Riwayat Pendaftaran.');
             },
             onClose: function() {
-                alert("Anda menutup popup sebelum pembayaran selesai.");
+                showPaymentResult('warning', 'Pembayaran belum selesai',
+                    'Pendaftaran Anda tersimpan tetapi belum dibayar. Lanjutkan pembayaran dari Riwayat Pendaftaran.');
             }
         });
     }
@@ -433,26 +449,26 @@ document.addEventListener("DOMContentLoaded", function () {
         .then(res => {
             if (!res.ok) {
                 return res.text().then(text => {
-                    let msg = text || res.statusText || 'Unknown error';
+                    // Show the server's own sentence (validation errors first); never a raw page or status code.
+                    let msg = 'Pendaftaran gagal disimpan. Silakan coba lagi beberapa saat lagi.';
                     try {
                         const j = JSON.parse(text);
-                        if (j.message) {
+                        if (j.errors) {
+                            msg = Object.values(j.errors).flat().join('\n');
+                        } else if (j.message) {
                             msg = j.message;
-                        } else if (j.errors) {
-                            msg = JSON.stringify(j.errors);
                         }
                     } catch (error) {
-                        // Keep raw error text when response is not JSON.
+                        // Not JSON (e.g. an HTML error page): keep the generic sentence.
                     }
-                    throw new Error(res.status + ' - ' + msg);
+                    throw new Error(msg);
                 });
             }
             return res.json();
         })
         .then(data => {
             if (!(data.success && data.snap_token)) {
-                alert("Gagal membuat transaksi: " + (data.message || "Terjadi kesalahan."));
-                return;
+                throw new Error(data.message || 'Transaksi pembayaran gagal dibuat. Silakan coba lagi.');
             }
 
             let gunungText = "";
@@ -532,8 +548,12 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         })
         .catch(err => {
-            console.error('Error:', err);
-            alert("Terjadi kesalahan: " + err.message + "\n(Periksa console/network & storage/logs/laravel.log untuk detail)");
+            console.error('Pendaftaran gagal:', err);
+            if (window.Swal) {
+                Swal.fire({ icon: 'error', title: 'Pendaftaran belum tersimpan', text: err.message, confirmButtonColor: '#15803d' });
+            } else {
+                alert(err.message);
+            }
         })
         .finally(() => {
             setSubmitButtonState(false);
@@ -968,187 +988,6 @@ document.addEventListener("DOMContentLoaded", function () {
             submitPendaftaranViaAjax();
         });
     }, true);
-
-    form.addEventListener('submit', function(e) {
-        if (!(typeof window.fetch === 'function' && typeof window.FormData === 'function' && typeof window.Swal !== 'undefined')) {
-            return;
-        }
-
-        e.preventDefault();
-
-        const btn = form.querySelector('button[type="submit"]');
-        btn.disabled = true;
-        btn.textContent = "⏳ Menyimpan...";
-
-        const invalidField = validatePendaftaranForm();
-        if (invalidField) {
-            invalidField.focus();
-            btn.disabled = false;
-            btn.textContent = "Simpan & Bayar Sekarang";
-            Swal.fire({
-                icon: 'warning',
-                title: 'Validasi Gagal',
-                text: invalidField.validationMessage || 'Periksa kembali data yang masih tidak valid.',
-                confirmButtonColor: '#28a745'
-            });
-            return;
-        }
-
-        if (form.dataset.confirmed !== 'true') {
-            btn.disabled = false;
-            btn.textContent = "Simpan & Bayar Sekarang";
-            Swal.fire({
-                icon: 'question',
-                title: 'Konfirmasi Pendaftaran',
-                text: 'Pastikan data pendakian dan ringkasan biaya sudah benar sebelum melanjutkan.',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, lanjutkan',
-                cancelButtonText: 'Batal',
-                confirmButtonColor: '#28a745'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    form.dataset.confirmed = 'true';
-                    form.requestSubmit ? form.requestSubmit() : form.submit();
-                }
-            });
-            return;
-        }
-
-        delete form.dataset.confirmed;
-
-        const formData = new FormData(form);
-
-        const total = parseInt(totalInput.value.replace(/\D/g, '')) || 0;
-        if (total <= 0) {
-            alert("⚠️ Harga pendakian belum tersedia. Silakan pilih rute atau periksa data.");
-            btn.disabled = false;
-            btn.textContent = "Simpan & Bayar Sekarang";
-            return;
-        }
-
-        fetch("/pendaftaran", {
-            method: "POST",
-            body: formData,
-            headers: {
-                "X-CSRF-TOKEN": document.querySelector('input[name="_token"]').value,
-                "Accept": "application/json"
-            }
-        })
-        .then(res => {
-            if (!res.ok) {
-                return res.text().then(text => {
-                    let msg = text || res.statusText || 'Unknown error';
-                    try {
-                        const j = JSON.parse(text);
-                        if (j.message) msg = j.message;
-                        else if (j.errors) msg = JSON.stringify(j.errors);
-                    } catch (e) {}
-                    throw new Error(res.status + ' - ' + msg);
-                });
-            }
-            return res.json();
-        })
-        .then(data => {
-            if (data.success && data.snap_token) {
-                let gunungText = "";
-                let ruteText = "";
-
-                if (isManualForm) {
-                    gunungText = gunungSelect.selectedOptions[0]?.text || '';
-                    ruteText = ruteSelect.selectedOptions[0]?.text || '';
-                } else {
-                    const gunungInput = document.querySelector('input[name="gunung_id"]');
-                    const ruteInput = document.querySelector('input[name="rute_pendakian_id"]');
-
-                    if (gunungInput && gunungInput.previousElementSibling) {
-                        gunungText = gunungInput.previousElementSibling.value;
-                    }
-                    if (ruteInput && ruteInput.previousElementSibling) {
-                        ruteText = ruteInput.previousElementSibling.value;
-                    }
-                }
-
-                const biayaSimaksi = parseInt(totalInput.value.replace(/\D/g, '')) || 0;
-                const biayaAlat = parseInt(document.getElementById('totalBiayaAlat').textContent.replace(/\D/g, '')) || 0;
-                const totalKeseluruhan = biayaSimaksi + biayaAlat;
-
-                document.getElementById('modalGunung').textContent = gunungText;
-                document.getElementById('modalRute').textContent = ruteText;
-                document.getElementById('modalTanggal').textContent = tglNaik.value;
-                document.getElementById('modalBiayaSimaksi').textContent = 'Rp' + new Intl.NumberFormat('id-ID').format(biayaSimaksi);
-                document.getElementById('modalTotal').textContent = new Intl.NumberFormat('id-ID').format(totalKeseluruhan);
-
-                const modalBiayaAlatContainer = document.getElementById('modalBiayaAlatContainer');
-                const modalAlatDetail = document.getElementById('modalAlatDetail');
-
-                if (biayaAlat > 0) {
-                    modalBiayaAlatContainer.style.display = 'block';
-                    document.getElementById('modalBiayaAlat').textContent = 'Rp' + new Intl.NumberFormat('id-ID').format(biayaAlat);
-
-                    let alatDetailHtml = '<strong>Alat yang dipinjam:</strong><br>';
-                    let hasAlat = false;
-
-                    document.querySelectorAll('.alat-input').forEach(input => {
-                        const quantity = parseInt(input.value) || 0;
-                        if (quantity > 0) {
-                            hasAlat = true;
-                            const harga = parseInt(input.getAttribute('data-harga')) || 0;
-                            const namaAlat = input.closest('.card-body').querySelector('.card-title').textContent;
-                            const totalHarga = quantity * harga;
-
-                            alatDetailHtml += `• ${namaAlat} (${quantity}x) - Rp${new Intl.NumberFormat('id-ID').format(totalHarga)}<br>`;
-                        }
-                    });
-
-                    if (hasAlat) {
-                        modalAlatDetail.innerHTML = alatDetailHtml;
-                    } else {
-                        modalAlatDetail.innerHTML = '<em>Tidak ada alat yang dipinjam</em>';
-                    }
-                } else {
-                    modalBiayaAlatContainer.style.display = 'none';
-                }
-
-                const modal = new bootstrap.Modal(document.getElementById('modalPembayaran'));
-                modal.show();
-
-                document.getElementById('btnBayarSekarang').onclick = function() {
-                    if (!window.snap || typeof window.snap.pay !== 'function') {
-                        alert("âŒ Layanan pembayaran tidak tersedia saat ini.");
-                        return;
-                    }
-
-                    modal.hide();
-                    window.snap.pay(data.snap_token, {
-                        onSuccess: function() {
-                            alert("✅ Pembayaran Berhasil! Silakan tunggu persetujuan admin untuk mencetak formulir SIMAKSI.");
-                            window.location.href = "/pendaftaran";
-                        },
-                        onPending: function() {
-                            alert("🕓 Pembayaran menunggu konfirmasi.");
-                            window.location.href = "/pendaftaran";
-                        },
-                        onError: function() {
-                            alert("❌ Terjadi kesalahan saat pembayaran.");
-                        },
-                        onClose: function() {
-                            alert("⚠️ Kamu menutup popup sebelum pembayaran selesai.");
-                        }
-                    });
-                };
-            } else {
-                alert("❌ Gagal membuat transaksi: " + (data.message || "Terjadi kesalahan."));
-            }
-        })
-        .catch(err => {
-            console.error('Error:', err);
-            alert("❌ Terjadi kesalahan: " + err.message + "\n(Periksa console/network & storage/logs/laravel.log untuk detail)");
-        })
-        .finally(() => {
-            btn.disabled = false;
-            btn.textContent = "Simpan & Bayar Sekarang";
-        });
-    });
 
     const btnCetak = document.getElementById('btnCetakPdf');
     if (btnCetak) {

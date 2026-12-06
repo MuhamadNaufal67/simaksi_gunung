@@ -21,9 +21,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 | Request::HEADER_X_FORWARDED_PREFIX
         );
 
-        // Server-to-server webhook from the peminjaman service; it carries no
-        // CSRF token and is authenticated by its HMAC signature instead.
-        $middleware->validateCsrfTokens(except: ['webhooks/peminjaman-status']);
+        // Server-to-server webhooks carry no CSRF token: the peminjaman service is
+        // authenticated by its HMAC signature, a Midtrans notification is checked
+        // by asking Midtrans for the order's status.
+        $middleware->validateCsrfTokens(except: ['webhooks/peminjaman-status', 'midtrans/callback']);
 
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,

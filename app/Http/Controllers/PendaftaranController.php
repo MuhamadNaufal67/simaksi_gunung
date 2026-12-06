@@ -8,15 +8,16 @@ use App\Models\RutePendakian;
 use App\Models\AnggotaPendakian;
 use App\Http\Requests\PendaftaranRequest;
 use App\Mail\PendaftaranBerhasil;
+use App\Services\MidtransSnap;
 use App\Services\PeminjamanApiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Midtrans\Config as MidtransConfig;
 
 class PendaftaranController extends Controller
 {
@@ -38,11 +39,7 @@ class PendaftaranController extends Controller
                 ->latest()
                 ->get();
         } else {
-            // Otomatis ubah status pembayaran menjadi "lunas" untuk pendaftaran user yang belum bayar
-            Pendaftaran::where('user_id', Auth::id())
-                ->where('status_pembayaran', 'belum')
-                ->update(['status_pembayaran' => 'lunas']);
-
+            // Status pembayaran hanya berubah lewat notifikasi Midtrans (callback), tidak saat halaman dibuka.
             $pendaftarans = Pendaftaran::with(['rutePendakian.gunung', 'anggotaPendakian', 'user'])
                 ->where('user_id', Auth::id())
                 ->latest()
@@ -70,14 +67,27 @@ class PendaftaranController extends Controller
     /**
      * Simpan pendaftaran baru dengan integrasi peminjaman alat
      */
-    public function store(PendaftaranRequest $request)
+    public function store(PendaftaranRequest $request, MidtransSnap $snap)
     {
+        // Pendaftaran dibayar saat itu juga: tanpa kunci Midtrans tidak ada yang disimpan.
+        if (! $snap->isConfigured()) {
+            Log::error('Midtrans keys are not configured; registration refused before saving anything.');
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Pembayaran online sedang tidak tersedia, jadi pendaftaran belum disimpan. Silakan coba lagi nanti atau hubungi admin.',
+            ], 503);
+        }
+
+        $storedFiles = [];
+        $stage = 'simpan';
+
         try {
             // Data sudah tervalidasi oleh PendaftaranRequest
 
             // 🔹 Ambil harga dari rute
             $rute = RutePendakian::findOrFail($request->rute_pendakian_id);
-            $biaya_simaksi = $rute->harga * $request->jumlah_pendaki;
+            $biaya_simaksi = (int) $rute->harga * (int) $request->jumlah_pendaki;
 
             // 🔹 Hitung biaya peminjaman alat jika ada
             $biaya_alat = 0;
@@ -100,13 +110,17 @@ class PendaftaranController extends Controller
             }
 
             // 🔹 Total biaya keseluruhan
-            $total_biaya = $biaya_simaksi + $biaya_alat;
+            $total_biaya = $biaya_simaksi + (int) $biaya_alat;
 
             // 🔹 Simpan file identitas utama
             $foto_identitas_path = null;
             if ($request->hasFile('foto_identitas')) {
                 $foto_identitas_path = $request->file('foto_identitas')->store('identitas', 'public');
+                $storedFiles[] = $foto_identitas_path;
             }
+
+            // Pendaftaran, anggota, dan token Midtrans berhasil bersama atau batal bersama.
+            DB::beginTransaction();
 
             // 🔹 Buat pendaftaran
             $pendaftaran = Pendaftaran::create([
@@ -133,6 +147,7 @@ class PendaftaranController extends Controller
                     $foto_anggota_path = null;
                     if (isset($anggotaData['foto_identitas']) && $anggotaData['foto_identitas']) {
                         $foto_anggota_path = $anggotaData['foto_identitas']->store('identitas_anggota', 'public');
+                        $storedFiles[] = $foto_anggota_path;
                     }
 
                     AnggotaPendakian::create([
@@ -149,45 +164,10 @@ class PendaftaranController extends Controller
             }
 
             // 🔹 Buat transaksi Midtrans
-            // Set Midtrans configuration and prepare transaction details
-            $this->configureMidtrans();
-            $transaction_details = [
-                'order_id' => 'SIMAKSI-' . $pendaftaran->id_pendaftaran . '-' . time(),
-                'gross_amount' => $total_biaya,
-            ];
+            $stage = 'pembayaran';
+            $snapToken = $snap->token($this->snapTransaction($pendaftaran, $rute->nama_rute, $biaya_simaksi, (int) $biaya_alat));
 
-            $customer_details = [
-                'first_name' => auth()->user()->name,
-                'email' => auth()->user()->email,
-                'phone' => $request->no_telepon ?? '',
-            ];
-
-            $item_details = [
-                [
-                    'id' => 'simaksi-' . $pendaftaran->id_pendaftaran,
-                    'price' => $biaya_simaksi,
-                    'quantity' => 1,
-                    'name' => 'Biaya SIMAKSI - ' . $rute->nama_rute,
-                ]
-            ];
-
-            // Tambahkan item biaya alat jika ada
-            if ($biaya_alat > 0) {
-                $item_details[] = [
-                    'id' => 'alat-' . $pendaftaran->id_pendaftaran,
-                    'price' => $biaya_alat,
-                    'quantity' => 1,
-                    'name' => 'Biaya Peminjaman Alat Pendakian',
-                ];
-            }
-
-            $transaction = [
-                'transaction_details' => $transaction_details,
-                'customer_details' => $customer_details,
-                'item_details' => $item_details,
-            ];
-
-            $snapToken = \Midtrans\Snap::getSnapToken($transaction);
+            DB::commit();
 
             return response()->json([
                 'success' => true,
@@ -197,17 +177,113 @@ class PendaftaranController extends Controller
                 'peminjaman_id' => $peminjaman_id,
             ]);
 
-        } catch (\Exception $e) {
-            Log::error('Error creating pendaftaran: ' . $e->getMessage(), [
+        } catch (\Throwable $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            if ($storedFiles) {
+                Storage::disk('public')->delete($storedFiles);
+            }
+
+            Log::error('Error creating pendaftaran ('.$stage.'): ' . $e->getMessage(), [
                 'user_id' => auth()->id(),
-                'request_data' => $request->all()
+                'request_data' => $request->except(['foto_identitas', 'anggota']),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan saat menyimpan pendaftaran: ' . $e->getMessage()
-            ], 500);
+                'message' => $stage === 'pembayaran'
+                    ? 'Transaksi pembayaran gagal dibuat, jadi pendaftaran belum disimpan. Silakan coba lagi beberapa saat lagi.'
+                    : 'Pendaftaran gagal disimpan. Silakan periksa data Anda dan coba lagi.',
+            ], $stage === 'pembayaran' ? 502 : 500);
         }
+    }
+
+    /**
+     * Halaman bayar untuk pendaftaran milik user yang belum lunas (mis. popup pembayaran sempat ditutup).
+     */
+    public function bayar($id, MidtransSnap $snap)
+    {
+        $pendaftaran = $this->visibleRegistration($id);
+
+        if (in_array($pendaftaran->status_pembayaran, ['lunas', 'paid'], true)) {
+            return redirect()->route('pendaftaran.index')->with('info', 'Pendaftaran ini sudah lunas.');
+        }
+
+        if (! $snap->isConfigured()) {
+            Log::error('Midtrans keys are not configured; pay page unavailable.');
+
+            return redirect()->route('pendaftaran.index')
+                ->with('error', 'Pembayaran online sedang tidak tersedia. Silakan coba lagi nanti atau hubungi admin.');
+        }
+
+        $biayaAlat = (int) ($pendaftaran->biaya_alat ?? 0);
+        $biayaSimaksi = (int) $pendaftaran->total_biaya - $biayaAlat;
+
+        try {
+            $snapToken = $snap->token($this->snapTransaction(
+                $pendaftaran, $pendaftaran->rutePendakian->nama_rute ?? 'Rute', $biayaSimaksi, $biayaAlat
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Midtrans token for pay page failed: '.$e->getMessage(), ['pendaftaran_id' => $pendaftaran->id_pendaftaran]);
+
+            return redirect()->route('pendaftaran.index')
+                ->with('error', 'Transaksi pembayaran gagal dibuat. Silakan coba lagi beberapa saat lagi.');
+        }
+
+        return view('pendaftaran.bayar', compact('pendaftaran', 'snapToken'));
+    }
+
+    /**
+     * Transaksi Snap. order_id SIMAKSI-{id}-{waktu}: callback membaca id pendaftaran dari sini,
+     * dan waktu membuat order_id baru setiap kali halaman bayar dibuka ulang.
+     */
+    private function snapTransaction(Pendaftaran $pendaftaran, string $namaRute, int $biayaSimaksi, int $biayaAlat): array
+    {
+        $user = $pendaftaran->user ?? auth()->user();
+
+        $items = [[
+            'id' => 'simaksi-' . $pendaftaran->id_pendaftaran,
+            'price' => $biayaSimaksi,
+            'quantity' => 1,
+            'name' => mb_substr('Biaya SIMAKSI - ' . $namaRute, 0, 50),
+        ]];
+        if ($biayaAlat > 0) {
+            $items[] = [
+                'id' => 'alat-' . $pendaftaran->id_pendaftaran,
+                'price' => $biayaAlat,
+                'quantity' => 1,
+                'name' => 'Biaya Peminjaman Alat Pendakian',
+            ];
+        }
+
+        return [
+            'transaction_details' => [
+                'order_id' => 'SIMAKSI-' . $pendaftaran->id_pendaftaran . '-' . time(),
+                'gross_amount' => $biayaSimaksi + $biayaAlat,
+            ],
+            'customer_details' => [
+                'first_name' => $user->nama_lengkap ?? $user->name ?? 'Pendaki',
+                'email' => $user->email,
+            ],
+            'item_details' => $items,
+        ];
+    }
+
+    /**
+     * Pendaftaran yang boleh dilihat user ini: miliknya sendiri, atau semua untuk admin.
+     * Milik orang lain dijawab 404 agar id pendaftaran lain tidak bisa ditebak-tebak.
+     */
+    private function visibleRegistration($id): Pendaftaran
+    {
+        $pendaftaran = Pendaftaran::with(['rutePendakian.gunung', 'anggotaPendakian', 'user'])->findOrFail($id);
+
+        $user = auth()->user();
+        if ($user->role !== 'admin' && (int) $pendaftaran->user_id !== (int) $user->id) {
+            abort(404);
+        }
+
+        return $pendaftaran;
     }
 
     /**
@@ -297,8 +373,7 @@ class PendaftaranController extends Controller
      */
     public function cetak($id)
     {
-        $pendaftaran = Pendaftaran::with(['rutePendakian.gunung', 'anggotaPendakian', 'user'])
-            ->findOrFail($id);
+        $pendaftaran = $this->visibleRegistration($id);
 
         $pdf = Pdf::loadView('pendaftaran.pdf', compact('pendaftaran'))
             ->setPaper('a4', 'portrait');
@@ -326,8 +401,7 @@ class PendaftaranController extends Controller
     // Tambahkan method untuk edit (admin) agar menampilkan form perubahan
     public function edit($id)
     {
-        $pendaftaran = Pendaftaran::with(['rutePendakian.gunung', 'anggotaPendakian', 'user'])
-            ->findOrFail($id);
+        $pendaftaran = $this->visibleRegistration($id);
 
         return view('pendaftaran.edit', compact('pendaftaran'));
     }
@@ -377,8 +451,9 @@ class PendaftaranController extends Controller
     public function callback(Request $request)
     {
         try {
-            $this->configureMidtrans();
+            MidtransSnap::configure();
 
+            // Notification asks Midtrans for the order's real status, so a forged request cannot mark anything paid.
             $notif = new \Midtrans\Notification();
 
             $transaction = $notif->transaction_status;
@@ -438,17 +513,5 @@ class PendaftaranController extends Controller
             ]);
             return response()->json(['status' => 'error'], 500);
         }
-    }
-
-    /**
-     * Konfigurasi Midtrans berdasarkan config/midtrans.php
-     */
-    private function configureMidtrans(): void
-    {
-        // Pastikan key terisi melalui .env
-        MidtransConfig::$serverKey   = config('midtrans.server_key');
-        MidtransConfig::$isProduction = (bool) config('midtrans.is_production');
-        MidtransConfig::$isSanitized  = (bool) config('midtrans.is_sanitized');
-        MidtransConfig::$is3ds        = (bool) config('midtrans.is_3ds');
     }
 }

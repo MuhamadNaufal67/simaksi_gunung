@@ -35,6 +35,14 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
         </div>
     @endif
+    @foreach(['error' => ['danger', 'fa-circle-exclamation'], 'info' => ['info', 'fa-circle-info']] as $flash => [$tone, $icon])
+        @if(session($flash))
+            <div class="alert alert-{{ $tone }} alert-dismissible fade show" role="alert">
+                <i class="fas {{ $icon }} me-2" aria-hidden="true"></i>{{ session($flash) }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
+    @endforeach
 
     {{-- ===================== Summary Cards ===================== --}}
     <div class="row g-3 mb-4">
@@ -162,12 +170,16 @@
                                     @if($p->status_pembayaran == 'lunas')
                                         <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Lunas</span>
                                     @else
-                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Belum</span>
-                                        <div class="small text-muted mt-1">Bayar saat pendaftaran</div>
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">Belum dibayar</span>
                                     @endif
                                 </td>
                                 <td class="table-stack-actions" data-label="Aksi">
                                     <div class="d-flex flex-wrap gap-2">
+                                        @if($p->status_pembayaran !== 'lunas' && $p->status !== 'ditolak')
+                                            <a href="{{ route('pendaftaran.bayar', $p->id_pendaftaran) }}" class="btn btn-simaksi-primary btn-sm">
+                                                <i class="fas fa-credit-card me-1" aria-hidden="true"></i> Bayar
+                                            </a>
+                                        @endif
                                         @if($p->status == 'disetujui')
                                             <a href="{{ route('pendaftaran.cetak', $p->id_pendaftaran) }}" class="btn btn-outline-primary btn-sm">
                                                 <i class="fas fa-download me-1" aria-hidden="true"></i> Cetak PDF

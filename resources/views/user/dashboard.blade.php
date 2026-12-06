@@ -236,35 +236,39 @@
         </div>
 
         @php
+          // The real order: register, pay (Midtrans), admin verifies, then the climb.
           $status = $pendaftaranAktif->status;
-          $bayar  = $pendaftaranAktif->status_pembayaran;
+          $isPaid = $pendaftaranAktif->status_pembayaran === 'lunas';
           $isRejected = $status === 'ditolak';
+          $isApproved = $status === 'disetujui';
+          $steps = [
+            ['Diajukan', 'is-done'],
+            ['Pembayaran', $isPaid ? 'is-done' : ($isRejected ? '' : 'is-current')],
+            [$isRejected ? 'Ditolak' : 'Verifikasi Admin', $isRejected ? 'is-rejected' : ($isApproved ? 'is-done' : ($isPaid ? 'is-current' : ''))],
+            ['Siap Mendaki', $isPaid && $isApproved ? 'is-done' : ''],
+          ];
+          $hint = $isRejected ? 'Pendaftaran ditolak admin. Lihat detail untuk keterangannya.'
+            : (! $isPaid ? 'Menunggu pembayaran. Selesaikan pembayaran agar pendaftaran bisa diverifikasi admin.'
+            : (! $isApproved ? 'Pembayaran diterima. Pendaftaran sedang diverifikasi admin.'
+            : 'Pendaftaran disetujui. Cetak formulir SIMAKSI sebelum mendaki.'));
         @endphp
 
         <div class="progress-stepper">
-          <div class="progress-step is-done">
+          @foreach($steps as $i => [$label, $state])
+          <div class="progress-step {{ $state }}">
             <div class="step-bar"></div>
-            <div class="step-dot"><i class="fa fa-check"></i></div>
-            <div class="step-label">Diajukan</div>
+            <div class="step-dot">@if($state === 'is-done')<i class="fa fa-check" aria-hidden="true"></i>@elseif($state === 'is-rejected')✕@else{{ $i + 1 }}@endif</div>
+            <div class="step-label">{{ $label }}</div>
           </div>
-
-          <div class="progress-step {{ $isRejected ? 'is-rejected' : ($status === 'disetujui' ? 'is-done' : 'is-current') }}">
-            <div class="step-bar"></div>
-            <div class="step-dot">{{ $isRejected ? '✕' : '2' }}</div>
-            <div class="step-label">{{ $isRejected ? 'Ditolak' : 'Disetujui' }}</div>
-          </div>
-
-          <div class="progress-step {{ $status === 'disetujui' ? ($bayar === 'lunas' ? 'is-done' : 'is-current') : '' }}">
-            <div class="step-bar"></div>
-            <div class="step-dot">{{ $bayar === 'lunas' ? '✓' : '3' }}</div>
-            <div class="step-label">Pembayaran</div>
-          </div>
-
-          <div class="progress-step {{ $status === 'disetujui' && $bayar === 'lunas' ? 'is-done' : '' }}">
-            <div class="step-bar"></div>
-            <div class="step-dot">{{ $status === 'disetujui' && $bayar === 'lunas' ? '✓' : '4' }}</div>
-            <div class="step-label">Siap Mendaki</div>
-          </div>
+          @endforeach
+        </div>
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mt-4 pt-3 border-top">
+          <p class="mb-0 text-muted simaksi-fs-sm">{{ $hint }}</p>
+          @if(! $isPaid && ! $isRejected)
+            <a href="{{ route('pendaftaran.bayar', $pendaftaranAktif->id_pendaftaran) }}" class="btn btn-simaksi-primary btn-sm flex-shrink-0">
+              <i class="fa fa-credit-card me-1" aria-hidden="true"></i> Bayar sekarang
+            </a>
+          @endif
         </div>
       </div>
     </div>
@@ -303,43 +307,6 @@
   @endif
 
   {{-- ===================== GUNUNG POPULER ===================== --}}
-  @php
-    use Illuminate\Support\Str;
-    if (! function_exists('asset_gunung_img')) {
-        function asset_gunung_img($name) {
-            $slug = Str::slug($name);
-            $base = public_path('images/gunung');
-            $map = [
-                'rinjani' => 'GunungRinjani.jpg',
-                'semeru' => 'Gunung_semeru.jpg',
-                'merapi'  => 'GunungMerapi.jpg',
-                'kerinci' => 'Gunung_Kerinci.png',
-                'lawu'    => 'GunungLawu.jpg',
-                'merbabu' => 'GunungMerbabu.jpg',
-                'sindoro' => 'GunungSindoro.jpg',
-                'slamet'  => 'GunungSlamet.jpg',
-                'prau'    => 'GunungPrau.jpg',
-                'arjuno'  => 'arjuno.jpg',
-                'bromo'   => 'GunungBromo.jpg',
-                'ceremai' => 'GunungCeremai.jpg',
-                'gede'    => 'gunung gede.jpg',
-                'agung'   => 'GunungAgung.jpg',
-                'sindoro-sumbing' => 'Sindoro_Sumbing.jpg',
-            ];
-            if (isset($map[$slug])) {
-                return asset('images/gunung/'.$map[$slug]);
-            }
-            $candidates = [
-                $slug.'.jpg', $slug.'.jpeg', $slug.'.png',
-                'Gunung'.Str::studly($slug).'.jpg', ucfirst($slug).'.jpg'
-            ];
-            foreach ($candidates as $f) {
-                if (file_exists($base.DIRECTORY_SEPARATOR.$f)) return asset('images/gunung/'.$f);
-            }
-            return asset('images/background.jpg');
-        }
-    }
-  @endphp
   <div>
     <h2 class="section-title">
       <span class="icon-badge" aria-hidden="true"><i class="fa fa-fire"></i></span>
@@ -348,7 +315,7 @@
     <div class="gunung-list">
       @forelse($gunungPopuler as $gunung)
         <div class="gunung-card">
-          <img class="thumb" src="{{ asset_gunung_img($gunung->nama_gunung) }}" alt="{{ $gunung->nama_gunung }}" width="400" height="128" loading="lazy" decoding="async">
+          <img class="thumb" src="{{ $gunung->gambar_url }}" alt="{{ $gunung->nama_gunung }}" width="400" height="128" loading="lazy" decoding="async">
           <div class="gunung-card-body">
             <h3 class="text-break">{{ $gunung->nama_gunung }}</h3>
             <p>Ketinggian: {{ number_format($gunung->ketinggian, 0, ',', '.') }} mdpl</p>

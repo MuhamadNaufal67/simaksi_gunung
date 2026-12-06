@@ -64,13 +64,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/api/rute-by-gunung/{gunung_id}', [UserRutePendakianController::class, 'getByGunung'])->name('rute.by-gunung.json');
     Route::resource('rute_pendakian', UserRutePendakianController::class);
 
-    // Pendaftaran Routes
-    Route::resource('pendaftaran', PendaftaranController::class);
+    // Pendaftaran Routes (a climber only lists, creates and views their own; status changes are admin-only below)
+    Route::resource('pendaftaran', PendaftaranController::class)->only(['index', 'create', 'store']);
+    Route::get('/pendaftaran/{id}/edit', [PendaftaranController::class, 'edit'])->name('pendaftaran.edit');
     Route::get('/pendaftaran/create/{gunung_id}/{rute_id}', [PendaftaranController::class, 'createWithParams'])->name('pendaftaran.create.with.params');
 
     // Pembayaran Routes
     Route::get('/bayar/{id}', [PendaftaranController::class, 'bayar'])->name('pendaftaran.bayar');
-    Route::post('/midtrans/callback', [PendaftaranController::class, 'callback'])->name('midtrans.callback');
 
     // PDF Routes
     Route::get('/pendaftaran/{id}/cetak', [PendaftaranController::class, 'cetak'])->name('pendaftaran.cetak');
@@ -110,6 +110,10 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
 Route::post('/webhooks/peminjaman-status', [WebhookController::class, 'handlePeminjamanStatus'])->name('webhook.peminjaman-status');
 
 // Lookup of basic user data for the peminjaman service (server-to-server).
+// Midtrans payment notification: server-to-server, so no login and no CSRF token (see bootstrap/app.php).
+// It cannot be forged into a paid status: the controller asks Midtrans itself for the order's status.
+Route::post('/midtrans/callback', [PendaftaranController::class, 'callback'])->name('midtrans.callback');
+
 // routes/api.php is not loaded by bootstrap/app.php, so it is registered here.
 // The user is looked up inside the closure (not via route-model binding) so the
 // token check runs first and an unauthenticated caller cannot probe user ids.
