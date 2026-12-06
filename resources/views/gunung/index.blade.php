@@ -50,7 +50,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <article class="card-simaksi card-lift overflow-hidden h-100 position-relative">
                         <div class="simaksi-media simaksi-media-180">
-                            <img src="{{ asset('images/gunung/' . ($gunung->gambar ?? 'default.jpg')) }}"
+                            <img src="{{ $gunung->gambar_url }}"
                                  alt="{{ $gunung->nama_gunung }}"
                                  class="w-100 h-100 simaksi-cover" width="600" height="360" loading="lazy" decoding="async">
                         </div>

@@ -31,7 +31,7 @@ class GunungController extends Controller
     $search = $request->input('search');
 
     $gunungs = Gunung::when($search, function ($query, $search) {
-        return $query->where('nama', 'like', "%{$search}%")
+        return $query->where('nama_gunung', 'like', "%{$search}%")
                      ->orWhere('lokasi', 'like', "%{$search}%");
     })->get();
 

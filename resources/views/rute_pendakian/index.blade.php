@@ -22,7 +22,7 @@
                 <div class="col-12 col-md-6 col-lg-4">
                     <article class="card-simaksi overflow-hidden h-100">
                         <div class="simaksi-media simaksi-media-180">
-                            <img src="{{ asset('images/rute/default.jpg') }}" alt="{{ $r->nama_rute }}" class="w-100 h-100 simaksi-cover" width="600" height="360" loading="lazy" decoding="async">
+                            <img src="{{ $r->gambar_url }}" alt="{{ $r->nama_rute }}" class="w-100 h-100 simaksi-cover" width="600" height="360" loading="lazy" decoding="async">
                         </div>
 
                         <div class="p-4">

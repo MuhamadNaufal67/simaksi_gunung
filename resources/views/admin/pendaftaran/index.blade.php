@@ -87,7 +87,7 @@
                                 <td data-label="ID" class="fw-bold">#{{ $pendaftaran->id_pendaftaran }}</td>
                                 <td data-label="" class="table-col-thumb">
                                     @if($pendaftaran->gunung && $pendaftaran->gunung->gambar)
-                                        <img src="{{ asset('images/gunung/' . $pendaftaran->gunung->gambar) }}"
+                                        <img src="{{ $pendaftaran->gunung->gambar_url }}"
                                              alt="{{ $pendaftaran->gunung->nama_gunung }}"
                                              width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
                                     @else

@@ -137,6 +137,26 @@
             </div>
         </div>
     </div>
+
+    {{-- Photo credits: required by the Creative Commons licences of the Wikimedia Commons photos --}}
+    @php($photoCredits = json_decode(file_get_contents(resource_path('data/photo-credits.json')), true) ?? [])
+    <div class="mt-4 mt-md-5" id="kredit-foto">
+        <h2 class="h4 fw-bold mb-2">Kredit Foto</h2>
+        <p class="text-muted simaksi-fs-sm mb-3">Foto gunung dan jalur berasal dari Wikimedia Commons, dipotong dan diperkecil untuk situs ini, dan dipakai sesuai lisensinya.</p>
+        <details class="card-simaksi p-3 p-md-4">
+            <summary class="fw-semibold">Lihat {{ count($photoCredits) }} foto beserta pembuat dan lisensinya</summary>
+            <ul class="list-unstyled mb-0 mt-3 simaksi-fs-sm">
+                @foreach($photoCredits as $credit)
+                    <li class="py-2 border-top">
+                        <span class="fw-semibold">{{ $credit['subject'] }}</span>:
+                        <a href="{{ $credit['source'] }}" target="_blank" rel="noopener">{{ $credit['title'] }}</a>
+                        oleh {{ $credit['author'] }},
+                        <a href="{{ $credit['license_url'] }}" target="_blank" rel="noopener license">{{ $credit['license'] }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </details>
+    </div>
 </section>
 @endsection
 

@@ -25,7 +25,7 @@
             <div class="col-12 col-md-6 col-lg-4">
                 <article class="card-simaksi card-lift overflow-hidden h-100 d-flex flex-column">
                     <div class="simaksi-media simaksi-media-180">
-                        <img src="{{ asset('images/rute/default.jpg') }}" alt="{{ $r->nama_rute }}" class="w-100 h-100 simaksi-cover" width="600" height="360" loading="lazy" decoding="async">
+                        <img src="{{ $r->gambar_url }}" alt="{{ $r->nama_rute }}" class="w-100 h-100 simaksi-cover" width="600" height="360" loading="lazy" decoding="async">
                     </div>
                     <div class="p-4 d-flex flex-column flex-grow-1">
                         <span class="badge badge-simaksi bg-success text-white px-3 py-2 fw-bold mb-2 d-inline-flex align-items-center align-self-start text-wrap text-start">

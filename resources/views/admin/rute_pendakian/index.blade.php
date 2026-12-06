@@ -43,7 +43,7 @@
                             <td data-label="No" class="fw-semibold">{{ $loop->iteration }}</td>
                             <td data-label="" class="table-col-thumb">
                                 @if($rute->gunung && $rute->gunung->gambar)
-                                    <img src="{{ asset('images/gunung/' . $rute->gunung->gambar) }}" alt="{{ $rute->gunung->nama_gunung }}" width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
+                                    <img src="{{ $rute->gambar_url }}" alt="{{ $rute->gunung->nama_gunung }}" width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
                                 @else
                                     <span class="text-muted">No Image</span>
                                 @endif

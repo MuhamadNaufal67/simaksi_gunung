@@ -44,7 +44,7 @@
                                 <td data-label="No" class="fw-semibold">{{ $loop->iteration }}</td>
                                 <td data-label="">
                                     @if($g->gambar)
-                                        <img src="{{ asset('images/gunung/' . $g->gambar) }}" alt="{{ $g->nama_gunung }}" width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
+                                        <img src="{{ $g->gambar_url }}" alt="{{ $g->nama_gunung }}" width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
                                     @else
                                         <span class="text-muted">No Image</span>
                                     @endif

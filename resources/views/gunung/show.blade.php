@@ -31,16 +31,10 @@
             <div class="card-simaksi overflow-hidden mb-4">
                 <div class="row g-0">
                     <div class="col-12">
-                        @if($gunung->gambar)
-                            <div class="simaksi-media simaksi-media-320">
-                                <img src="{{ asset('images/gunung/' . $gunung->gambar) }}" alt="{{ $gunung->nama_gunung }}"
-                                     class="w-100 h-100 simaksi-cover" width="960" height="320" fetchpriority="high">
-                            </div>
-                        @else
-                            <div class="p-5 text-center">
-                                <div class="text-muted">Tidak ada gambar untuk gunung ini.</div>
-                            </div>
-                        @endif
+                        <div class="simaksi-media simaksi-media-320">
+                            <img src="{{ $gunung->gambar_url }}" alt="{{ $gunung->nama_gunung }}"
+                                 class="w-100 h-100 simaksi-cover" width="960" height="320" fetchpriority="high">
+                        </div>
                     </div>
                 </div>
             </div>

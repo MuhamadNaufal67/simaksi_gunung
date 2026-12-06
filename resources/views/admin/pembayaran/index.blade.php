@@ -44,7 +44,7 @@
                             <td data-label="No" class="fw-semibold">{{ $loop->iteration }}</td>
                             <td data-label="" class="table-col-thumb">
                                 @if($p->gunung && $p->gunung->gambar)
-                                    <img src="{{ asset('images/gunung/' . $p->gunung->gambar) }}" alt="{{ $p->gunung->nama_gunung }}" width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
+                                    <img src="{{ $p->gunung->gambar_url }}" alt="{{ $p->gunung->nama_gunung }}" width="80" height="60" class="admin-thumb" loading="lazy" decoding="async">
                                 @else
                                     <div class="admin-thumb">
                                         <i class="fas fa-mountain text-muted" aria-hidden="true"></i>
