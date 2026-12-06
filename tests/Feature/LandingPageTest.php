@@ -60,6 +60,18 @@ class LandingPageTest extends TestCase
             ->assertDontSee('GunungBromo.jpg', false);
     }
 
+    /** The hero photo fills a card about 520px wide and tall on desktop: a small source turns to mush. */
+    public function test_hero_photo_is_large_enough_for_its_card(): void
+    {
+        $hero = $this->section($this->landing(), 'data-hero');
+
+        $this->assertMatchesRegularExpression('/<img\b[^>]*\bsrc="[^"]*\/(images\/[^"]+)"/', $hero);
+        preg_match('/<img\b[^>]*\bsrc="[^"]*\/(images\/[^"]+)"/', $hero, $m);
+        [$width, $height] = getimagesize(public_path($m[1]));
+        $this->assertGreaterThanOrEqual(1000, $width, $m[1]);
+        $this->assertGreaterThanOrEqual(800, $height, $m[1]);
+    }
+
     public function test_gunung_images_are_lazy_and_sized(): void
     {
         $gunung = $this->section($this->landing(), 'data-hscroll');

@@ -25,7 +25,7 @@
             radial-gradient(60% 70% at 85% 10%, rgba(134,239,172,.16), transparent 70%),
             radial-gradient(50% 60% at 10% 0%, rgba(21,128,61,.35), transparent 70%),
             linear-gradient(180deg, var(--simaksi-sidebar) 0%, #103a28 100%);
-        padding: clamp(var(--simaksi-space-8), 6vw, 80px) clamp(var(--simaksi-space-4), 5vw, 64px) clamp(96px, 12vw, 152px);
+        padding: clamp(var(--simaksi-space-8), 3.5vw, 56px) clamp(var(--simaksi-space-4), 5vw, 64px) clamp(80px, 8vw, 112px);
     }
     .landing-hero :focus-visible{ outline-color:#fff; }
 
@@ -57,24 +57,25 @@
         font-weight: 800;
         color: #fff;
         margin: var(--simaksi-space-4) 0 var(--simaksi-space-4);
-        max-width: 18ch;
+        max-width: 15em;
         text-wrap: balance;
     }
-    .landing-hero-title .accent{ color: #86efac; }
+    /* the green half gets its own line(s), so no line mixes the two colours */
+    .landing-hero-title .accent{ color: #86efac; display:block; text-wrap: balance; }
 
     .landing-hero-subtitle{
         color: rgba(255,255,255,.88);
         font-size: clamp(var(--simaksi-fs-base), 1rem + .3vw, 1.125rem);
         line-height: var(--simaksi-lh-body);
         max-width: 46ch;
-        margin-bottom: var(--simaksi-space-8);
+        margin-bottom: var(--simaksi-space-6);
     }
 
     .landing-hero .btn-hero-outline{ background:transparent; border:1px solid rgba(255,255,255,.6); color:#fff; }
     .landing-hero .btn-hero-outline:hover{ background:rgba(255,255,255,.12); border-color:#fff; color:#fff; }
 
     /* ---------- Trust chips ---------- */
-    .landing-trust-grid{ margin-top: var(--simaksi-space-8); display:flex; flex-wrap:wrap; gap: var(--simaksi-space-2); }
+    .landing-trust-grid{ margin-top: var(--simaksi-space-6); display:flex; flex-wrap:wrap; gap: var(--simaksi-space-2); }
     .landing-trust-chip{
         display:flex; align-items:center; gap:var(--simaksi-space-2);
         font-size: var(--simaksi-fs-sm); font-weight:600; color:#fff;
@@ -86,18 +87,17 @@
     /* ---------- Hero visual card ---------- */
     .landing-visual-card{
         position:relative;
+        width:100%;
+        height: clamp(400px, 60vh, 540px);
         border-radius: var(--simaksi-radius-card);
         overflow:hidden;
-        border: 1px solid rgba(255,255,255,.16);
-        box-shadow: 0 24px 64px rgba(0,0,0,.35);
-        aspect-ratio: 4 / 5;
-        max-height: 480px;
-        margin-left:auto;
+        border: 1px solid rgba(255,255,255,.18);
+        box-shadow: 0 0 0 8px rgba(134,239,172,.06), 0 32px 80px rgba(0,0,0,.45);
     }
-    .landing-visual-card img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .landing-visual-card img{ width:100%; height:100%; object-fit:cover; object-position: 45% 45%; display:block; }
     .landing-visual-card::after{
         content:""; position:absolute; inset:0;
-        background: linear-gradient(180deg, rgba(11,36,26,0) 48%, rgba(11,36,26,.56) 100%);
+        background: linear-gradient(180deg, rgba(11,36,26,0) 42%, rgba(11,36,26,.82) 100%);
         pointer-events:none;
     }
     .landing-visual-rating{
@@ -110,7 +110,15 @@
     }
     .landing-visual-rating .stars{ color: var(--simaksi-warning-text); font-size: var(--simaksi-fs-xs); display:flex; gap:2px; }
     .landing-visual-rating .label{ font-size: var(--simaksi-fs-xs); font-weight:700; color:var(--simaksi-text); display:block; margin-top:2px; }
-    .landing-visual-caption{ position:absolute; left:var(--simaksi-space-4); right:var(--simaksi-space-4); bottom:var(--simaksi-space-4); z-index:1; }
+    .landing-visual-caption{
+        position:absolute; left:var(--simaksi-space-4); right:var(--simaksi-space-4); bottom:var(--simaksi-space-4); z-index:2;
+        display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:var(--simaksi-space-2) var(--simaksi-space-3);
+    }
+    .landing-visual-place{ color:#fff; line-height: var(--simaksi-lh-heading); text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+    .landing-visual-place .name{ display:block; font-size: var(--simaksi-fs-lg); font-weight:800; letter-spacing:-.01em; }
+    .landing-visual-place .where{ display:block; margin-top:2px; font-size: var(--simaksi-fs-xs); font-weight:600; color: rgba(255,255,255,.85); }
+    .landing-visual-place .where i{ color:#86efac; margin-right:4px; }
+    .landing-visual-chips{ display:flex; flex-wrap:wrap; gap: var(--simaksi-space-1); }
     .landing-visual-chip{
         display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
         background: var(--simaksi-card);
@@ -119,13 +127,11 @@
         padding: var(--simaksi-space-1) var(--simaksi-space-3);
         font-size: var(--simaksi-fs-xs);
         font-weight:700;
-        margin: var(--simaksi-space-1) var(--simaksi-space-1) var(--simaksi-space-1) 0;
     }
     .landing-visual-chip i{ color: var(--simaksi-primary); }
 
     @media (max-width: 991.98px){
-        .landing-visual-card{ width:100%; max-height:none; aspect-ratio:auto; height: clamp(208px, 42vw, 320px); margin: var(--simaksi-space-2) 0 0; }
-        .landing-hero-title{ max-width: 20ch; }
+        .landing-visual-card{ height: clamp(240px, 52vw, 380px); margin-top: var(--simaksi-space-2); }
     }
     @media (max-width: 575.98px){
         .landing-hero{ border-radius: var(--simaksi-radius-card); }
@@ -287,11 +293,11 @@
 
     <div class="landing-hero-wrap">
         <div class="row align-items-center g-4 g-lg-5">
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-lg-7">
                 <span class="landing-badge"><span class="dot"></span> SIMAKSI Gunung</span>
 
                 <h1 class="landing-hero-title" id="landingHeroTitle">
-                    Kelola perizinan pendakian Anda <span class="accent">lebih rapi dan terpercaya</span>
+                    Kelola perizinan pendakian Anda <span class="accent">lebih rapi <span class="text-nowrap">dan terpercaya</span></span>
                 </h1>
 
                 <p class="landing-hero-subtitle">
@@ -315,16 +321,22 @@
                 </div>
             </div>
 
-            <div class="col-12 col-lg-6">
+            <div class="col-12 col-lg-5">
                 <div class="landing-visual-card">
                     <div class="landing-visual-rating">
                         <span class="stars" role="img" aria-label="5 bintang"><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i><i class="fas fa-star" aria-hidden="true"></i></span>
                         <span class="label">Gunung Populer</span>
                     </div>
-                    <img src="{{ asset('images/gunung/Gunung_semeru.jpg') }}" alt="Gunung Semeru" width="700" height="350" fetchpriority="high">
+                    <img src="{{ asset('images/hero-merapi.jpg') }}" alt="Gunung Merapi diterpa cahaya matahari pagi" width="1200" height="900" fetchpriority="high">
                     <div class="landing-visual-caption">
-                        <span class="landing-visual-chip"><i class="fa fa-route"></i> Rute Resmi</span>
-                        <span class="landing-visual-chip"><i class="fa fa-circle-check"></i> SIMAKSI Ready</span>
+                        <div class="landing-visual-place">
+                            <span class="name">Gunung Merapi</span>
+                            <span class="where"><i class="fa fa-location-dot" aria-hidden="true"></i>Jawa Tengah &amp; DI Yogyakarta</span>
+                        </div>
+                        <div class="landing-visual-chips">
+                            <span class="landing-visual-chip"><i class="fa fa-route"></i> Rute Resmi</span>
+                            <span class="landing-visual-chip"><i class="fa fa-circle-check"></i> SIMAKSI Ready</span>
+                        </div>
                     </div>
                 </div>
             </div>
