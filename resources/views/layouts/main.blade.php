@@ -22,6 +22,7 @@
            alert) live in resources/views/partials/simaksi-tokens.blade.php. */
 
         main{padding:var(--simaksi-space-8) 0 var(--simaksi-space-12) 0;}
+        main:focus{outline:none;} /* focus target of the skip link only */
         .app-content{max-width:1200px; margin:0 auto; padding:0 var(--simaksi-space-4);}
         @media (max-width: 575.98px){
             main{padding:var(--simaksi-space-6) 0 var(--simaksi-space-8) 0;}
@@ -33,6 +34,10 @@
 
         .badge-simaksi{border-radius:var(--simaksi-radius-pill); font-weight:700;}
 
+        /* ================= SKIP LINK ================= */
+        .skip-link{position:absolute; left:var(--simaksi-space-4); top:-100px; z-index:1100; background:var(--simaksi-card); color:var(--simaksi-accent); font-weight:700; padding:var(--simaksi-space-3) var(--simaksi-space-4); border-radius:var(--simaksi-radius-control); box-shadow:var(--simaksi-shadow-lg);}
+        .skip-link:focus{top:var(--simaksi-space-3);}
+
         /* ================= NAVBAR ================= */
         .app-navbar{
             background:var(--simaksi-sidebar);
@@ -40,8 +45,12 @@
             position:sticky;
             top:0;
             z-index:1030;
-            min-height:80px;
+            min-height:72px;
             padding:var(--simaksi-space-3) 0;
+        }
+        @media (max-width: 575.98px){
+            .app-navbar{min-height:64px; padding:var(--simaksi-space-2) 0;}
+            .app-navbar .simaksi-logo{height:36px;}
         }
         .app-navbar :focus-visible{outline-color:#ffffff;}
         .app-navbar .container{max-width:1320px; padding-left:var(--simaksi-space-4); padding-right:var(--simaksi-space-4);}
@@ -149,6 +158,26 @@
     @stack('styles')
 </head>
 <body>
+    <a class="skip-link" href="#main-content">Lewati ke konten</a>
+
+    @php
+        // One source for both menus (desktop bar + mobile panel).
+        // Active state by route name (the URL patterns used before never
+        // matched /rute_pendakian or /dashboard).
+        $homeActive = auth()->check()
+            ? request()->routeIs('dashboard', 'admin.dashboard')
+            : request()->routeIs('landing');
+        $navItems = [
+            ['label' => 'Home', 'href' => auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard')) : route('landing'), 'active' => $homeActive],
+            ['label' => 'Gunung', 'href' => route('gunung.index'), 'active' => request()->routeIs('gunung.*')],
+            ['label' => 'Rute', 'href' => route('rute_pendakian.index'), 'active' => request()->routeIs('rute_pendakian.*', 'rute.by-gunung')],
+            ['label' => 'Panduan', 'href' => route('panduan'), 'active' => request()->routeIs('panduan')],
+            ['label' => 'Tentang', 'href' => route('tentang'), 'active' => request()->routeIs('tentang')],
+        ];
+        if (auth()->check()) {
+            $navItems[] = ['label' => 'Isi Formulir SIMAKSI', 'href' => route('pendaftaran.index'), 'active' => request()->routeIs('pendaftaran.*')];
+        }
+    @endphp
 
     <!-- ================= NAVBAR ================= -->
     <nav class="navbar app-navbar">
@@ -163,20 +192,9 @@
 
                 <div class="navbar-menu-wrap d-none d-lg-flex">
                     <ul class="nav app-navbar-nav">
-                        <li class="nav-item">
-                            @auth
-                                <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="nav-link {{ request()->is('user/dashboard') || request()->is('admin/dashboard') ? 'active' : '' }}">Home</a>
-                            @else
-                                <a href="{{ route('landing') }}" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
-                            @endauth
-                        </li>
-                        <li class="nav-item"><a href="{{ route('gunung.index') }}" class="nav-link {{ request()->is('gunung') ? 'active' : '' }}">Gunung</a></li>
-                        <li class="nav-item"><a href="{{ route('rute_pendakian.index') }}" class="nav-link {{ request()->is('rute') ? 'active' : '' }}">Rute</a></li>
-                        <li class="nav-item"><a href="{{ route('panduan') }}" class="nav-link {{ request()->is('panduan') ? 'active' : '' }}">Panduan</a></li>
-                        <li class="nav-item"><a href="{{ route('tentang') }}" class="nav-link {{ request()->is('tentang') ? 'active' : '' }}">Tentang</a></li>
-                        @auth
-                            <li class="nav-item"><a href="{{ route('pendaftaran.index') }}" class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">Isi Formulir SIMAKSI</a></li>
-                        @endauth
+                        @foreach ($navItems as $item)
+                            <li class="nav-item"><a href="{{ $item['href'] }}" class="nav-link {{ $item['active'] ? 'active' : '' }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+                        @endforeach
                     </ul>
                 </div>
 
@@ -223,22 +241,12 @@
                 <!-- ============ MOBILE COLLAPSE PANEL ============ -->
                 <div class="collapse app-navbar-collapse w-100 d-lg-none" id="appNavbarCollapse">
                     <ul class="nav app-navbar-nav">
-                        <li class="nav-item">
-                            @auth
-                                <a href="{{ auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard') }}" class="nav-link {{ request()->is('user/dashboard') || request()->is('admin/dashboard') ? 'active' : '' }}">Home</a>
-                            @else
-                                <a href="{{ route('landing') }}" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Home</a>
-                            @endauth
-                        </li>
-                        <li class="nav-item"><a href="{{ route('gunung.index') }}" class="nav-link {{ request()->is('gunung') ? 'active' : '' }}">Gunung</a></li>
-                        <li class="nav-item"><a href="{{ route('rute_pendakian.index') }}" class="nav-link {{ request()->is('rute') ? 'active' : '' }}">Rute</a></li>
-                        <li class="nav-item"><a href="{{ route('panduan') }}" class="nav-link {{ request()->is('panduan') ? 'active' : '' }}">Panduan</a></li>
-                        <li class="nav-item"><a href="{{ route('tentang') }}" class="nav-link {{ request()->is('tentang') ? 'active' : '' }}">Tentang</a></li>
-                        @auth
-                            <li class="nav-item"><a href="{{ route('pendaftaran.index') }}" class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}">Isi Formulir SIMAKSI</a></li>
-                        @else
+                        @foreach ($navItems as $item)
+                            <li class="nav-item"><a href="{{ $item['href'] }}" class="nav-link {{ $item['active'] ? 'active' : '' }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a></li>
+                        @endforeach
+                        @guest
                             <li class="nav-item"><a href="{{ route('login') }}" class="nav-link">Isi Formulir SIMAKSI</a></li>
-                        @endauth
+                        @endguest
                     </ul>
 
                     <form action="{{ route('gunung.search') }}" method="GET" class="mt-2" data-search-form>
@@ -275,7 +283,7 @@
     </nav>
 
     <!-- ================= CONTENT ================= -->
-    <main>
+    <main id="main-content" tabindex="-1">
         <div class="app-content">
             @yield('content')
         </div>
@@ -394,12 +402,14 @@
                 if (feedback) feedback.remove();
             }
 
-            function validateName(el) {
+            function validateName(el, typing) {
                 const raw = String(el.value || '');
                 const cleaned = raw.replace(/[^A-Za-z\s'.-]/g, '').replace(/\s{2,}/g, ' ');
-                if (cleaned !== raw) el.value = cleaned;
-                const value = normalizeSpaces(el.value);
-                el.value = value;
+                const value = normalizeSpaces(cleaned);
+                // While typing, keep the space just typed (trimming it made multi-word names impossible);
+                // the field is tidied fully on change (leaving the field) and on submit.
+                const shown = typing ? cleaned.replace(/^\s+/, '') : value;
+                if (shown !== raw) el.value = shown;
 
                 if (!value) return setInvalid(el, 'Nama wajib diisi.'), false;
                 if (value.length < 3) return setInvalid(el, 'Nama minimal 3 karakter.'), false;
@@ -493,10 +503,10 @@
                 return normalizeSpaces(String(value || '').replace(/[<>{}[\]^`;$\\|]/g, ''));
             }
 
-            function validateField(el) {
+            function validateField(el, typing = false) {
                 const type = el.dataset.validate;
                 if (!type) return true;
-                if (type === 'name') return validateName(el);
+                if (type === 'name') return validateName(el, typing);
                 if (type === 'phone') return validatePhone(el);
                 if (type === 'age') return validateAge(el);
                 if (type === 'email') return validateEmail(el);
@@ -510,7 +520,7 @@
             document.addEventListener('input', function (e) {
                 const el = e.target;
                 if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) return;
-                if (el.dataset.validate) validateField(el);
+                if (el.dataset.validate) validateField(el, true);
             });
 
             document.addEventListener('change', function (e) {
@@ -527,7 +537,9 @@
                 const el = e.target;
                 if (!(el instanceof HTMLInputElement)) return;
                 if (el.type === 'search' || el.hasAttribute('data-search-input')) {
-                    el.value = sanitizeSearchValue(el.value);
+                    // Same as names: keep the space just typed; the submit handler sanitizes fully.
+                    const typed = String(el.value || '').replace(/[<>{}[\]^`;$\\|]/g, '').replace(/\s{2,}/g, ' ').replace(/^\s+/, '');
+                    if (typed !== el.value) el.value = typed;
                 }
             });
 

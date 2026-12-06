@@ -21,6 +21,12 @@
 
         .auth-page{ min-height:100vh; display:flex; padding:var(--simaksi-space-6) var(--simaksi-space-4); }
         .auth-shell{ width:100%; max-width:560px; margin:auto; animation:slideUp .4s ease; }
+        /* From 992px the brand panel (partials/auth-panel) sits left of the card and carries the brand */
+        @media (min-width:992px){
+            .auth-shell{ max-width:1040px; }
+            .auth-card{ display:flex; flex-direction:column; justify-content:center; }
+            .auth-card > .auth-brand{ display:none; }
+        }
 
         @keyframes slideUp{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:translateY(0);} }
 
@@ -130,12 +136,6 @@
             .auth-title{ font-size:var(--simaksi-fs-lg); }
         }
 
-        .auth-body{ max-height:76vh; overflow-y:auto; padding-right:var(--simaksi-space-1); }
-        .auth-body::-webkit-scrollbar{ width:8px; }
-        .auth-body::-webkit-scrollbar-track{ background:transparent; }
-        .auth-body::-webkit-scrollbar-thumb{ background:var(--simaksi-border); border-radius:var(--simaksi-radius-pill); }
-        /* small screens: let the page scroll instead of a nested scroll box */
-        @media (max-width:575.98px){ .auth-body{ max-height:none; overflow:visible; padding-right:0; } }
 
         .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:var(--simaksi-space-4); }
         .form-group.full-width{ grid-column:1 / -1; }
@@ -174,6 +174,9 @@
     <main class="auth-page">
     <div class="auth-shell">
         <a href="{{ url('/') }}" class="auth-back"><i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali ke Beranda</a>
+
+        <div class="auth-split">
+        @include('partials.auth-panel', ['heading' => 'Mulai mendaki dengan izin resmi', 'points' => ['Data jalur resmi', 'Panduan keselamatan', 'Pembayaran terintegrasi']])
 
         <div class="auth-card">
             <div class="auth-brand">
@@ -337,6 +340,7 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
     </main>
 

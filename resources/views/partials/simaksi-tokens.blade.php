@@ -16,7 +16,9 @@
         --simaksi-bg:#f5faf7;
         --simaksi-card:#ffffff;
         --simaksi-border:#dfe9e3;
-        --simaksi-muted:#64748b;
+        /* #536173 (was #64748b): keeps >= 4.5:1 on the darkest grain pixel
+           of --simaksi-bg (measured 5.3:1); the old value fell to 3.98:1. */
+        --simaksi-muted:#536173;
         --simaksi-text:#0f172a;
         --simaksi-sidebar:#0b241a;
         --simaksi-primary-soft:rgba(21,128,61,.12);
@@ -62,6 +64,20 @@
         --simaksi-focus-ring:3px solid var(--simaksi-primary);
         --simaksi-touch:44px;
         --simaksi-touch-compact:36px;
+        --simaksi-shadow-lg:0 2px 4px rgba(15,23,42,.06), 0 16px 40px rgba(15,23,42,.12);
+        --simaksi-ease:cubic-bezier(.2,.7,.2,1);
+        --simaksi-dur-fast:.15s;
+        --simaksi-dur-base:.3s;
+
+        /* ===== Display type (landing / hero / section titles) ===== */
+        --simaksi-fs-display:clamp(2rem, 1.2rem + 3.2vw, 3.5rem);
+        --simaksi-fs-3xl:clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+
+        /* ===== Grain (static noise behind content) ===== */
+        /* Static mountain ridge for dark hero bands (public pages, dashboard, auth panel) */
+        --simaksi-ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 160' preserveAspectRatio='none'%3E%3Cpath fill='%230e3122' d='M0 160V96l120-26 100 22 120-52 120 44 100-24 140 40 120-66 120 46 120-24 120 34 120-40 140 32v78z'/%3E%3C/svg%3E");
+        --simaksi-grain-opacity:.07;
+        --simaksi-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
         /* ===== Aliases kept for existing pages (do not use in new code) ===== */
         --simaksi-primary-2:var(--simaksi-primary);
@@ -82,10 +98,12 @@
         --bs-primary-rgb:21,128,61;
         --bs-success-rgb:22,101,52;
         --bs-danger-rgb:185,28,28;
-        --bs-link-color:var(--simaksi-primary);
-        --bs-link-color-rgb:21,128,61;
-        --bs-link-hover-color:var(--simaksi-accent);
-        --bs-link-hover-color-rgb:22,101,52;
+        /* Links sit on the grained page background too: accent (#166534)
+           stays >= 5.9:1 there, primary (#15803d) drops to 4.2:1. */
+        --bs-link-color:var(--simaksi-accent);
+        --bs-link-color-rgb:22,101,52;
+        --bs-link-hover-color:#14532d;
+        --bs-link-hover-color-rgb:20,83,45;
     }
 
     *{box-sizing:border-box;}
@@ -97,6 +115,12 @@
         font-size:var(--simaksi-fs-base);
         line-height:var(--simaksi-lh-body);
     }
+
+    /* Grain: fixed noise layer painted behind all in-flow content (z-index:-1
+       inside the root stacking context), so it shows on the page background
+       only, never over cards or text, and never receives clicks or taps. */
+    body::before{content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background-image:var(--simaksi-grain); background-size:180px 180px; opacity:var(--simaksi-grain-opacity); mix-blend-mode:multiply;}
+    @media print{ body::before{display:none;} }
 
     h1,h2,h3,h4,h5,h6{font-weight:700; letter-spacing:-.01em; line-height:var(--simaksi-lh-heading);}
     h1{font-size:var(--simaksi-fs-2xl);}
@@ -118,7 +142,7 @@
     .btn:focus-visible,.form-control:focus-visible,.form-select:focus-visible,.form-check-input:focus-visible,.page-link:focus-visible,.nav-link:focus-visible,.btn-close:focus-visible{outline:var(--simaksi-focus-ring); outline-offset:2px; box-shadow:none;}
     @media (prefers-reduced-motion: reduce){
         *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;}
-        .btn:hover,.card-simaksi:hover,.stat-card:hover{transform:none !important;}
+        .btn:hover,.card-simaksi:hover,.stat-card:hover,.card-lift:hover,.card-lift:focus-within{transform:none !important;}
     }
 
     /* ===== Cards ===== */
@@ -179,10 +203,10 @@
     .form-label{font-weight:600; font-size:var(--simaksi-fs-sm); color:var(--simaksi-text); margin-bottom:var(--simaksi-space-2);}
     .form-text{font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted);}
     /* Input boundary must reach 3:1 (WCAG 1.4.11): muted mixed 85% with white
-       = #7b899c -> 3.56:1 on card, 3.37:1 on bg. Hex line is the fallback for
-       browsers without color-mix(). */
+       = #6d7988 -> 4.4:1 on card. Hex line is the fallback for browsers
+       without color-mix(). */
     .form-control,.form-select,.input-group-text{
-        border:1px solid #7b899c;
+        border:1px solid #6d7988;
         border-color:color-mix(in srgb, var(--simaksi-muted) 85%, #fff);
     }
     .form-control,.form-select{
@@ -193,6 +217,8 @@
         color:var(--simaksi-text);
         background-color:var(--simaksi-card);
     }
+    .form-select{padding-right:2.5rem;}
+    /* ^ the shorthand above would put the text under Bootstrap's arrow (12-28px from the right edge) */
     textarea.form-control{min-height:96px;}
     .form-control::placeholder{color:var(--simaksi-muted); opacity:1;}
     .form-control:focus,.form-select:focus{border-color:var(--simaksi-primary); box-shadow:0 0 0 3px var(--simaksi-primary-soft);}
@@ -224,6 +250,44 @@
     .table-striped>tbody>tr:nth-of-type(odd)>*{--bs-table-bg-type:var(--simaksi-bg);}
     .table-hover>tbody>tr:hover>*{--bs-table-bg-state:var(--simaksi-primary-soft);}
     .table-bordered,.table-bordered th,.table-bordered td{border-color:var(--simaksi-border);}
+
+    /* Stacked table: add .table-stack to a list table and data-label="Kolom"
+       to each <td>; below 768px every row becomes a card. The action cell
+       (td.table-stack-actions) becomes a full-width row of buttons. */
+    @media (max-width: 767.98px){
+        .table-responsive:has(> .table-stack){overflow:visible;}
+        .table-stack thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap;}
+        .table-stack,.table-stack tbody,.table-stack tr{display:block; width:100%;}
+        .table-stack tr{background:var(--simaksi-card); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card); box-shadow:var(--simaksi-shadow); padding:var(--simaksi-space-1) var(--simaksi-space-4); margin-bottom:var(--simaksi-space-3);}
+        .table-stack tbody td{display:grid; grid-template-columns:minmax(96px, 38%) minmax(0, 1fr); align-items:start; justify-items:start; gap:var(--simaksi-space-3); padding:var(--simaksi-space-2) 0; border-bottom:1px solid var(--simaksi-border); text-align:left !important; white-space:normal; overflow-wrap:anywhere;}
+        .table-stack tbody tr > td:last-child{border-bottom:0;}
+        .table-stack tbody td::before{content:attr(data-label); font-size:var(--simaksi-fs-xs); font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--simaksi-muted);}
+        .table-stack tbody td:not([data-label]),.table-stack tbody td[data-label=""],.table-stack tbody td[colspan]{grid-template-columns:minmax(0, 1fr);}
+        .table-stack tbody td:not([data-label])::before,.table-stack tbody td[data-label=""]::before,.table-stack tbody td[colspan]::before{display:none;}
+        .table-stack tbody td.table-stack-actions{display:flex; flex-wrap:wrap; gap:var(--simaksi-space-2); padding-top:var(--simaksi-space-3);}
+        .table-stack tbody td.table-stack-actions::before{display:none;}
+        .table-stack tbody td.table-stack-actions > *{flex:1 1 auto;}
+        .table-stack tbody td.table-stack-actions .btn{flex:1 1 auto;}
+        /* Several children in one labelled cell (e.g. date + "3 orang") all stay in the value column */
+        .table-stack tbody td[data-label]:not([data-label=""]):not([colspan]):not(.table-stack-actions) > *{grid-column:2;}
+        /* "Belum ada data" rows: one centred block, not a left-packed grid */
+        .table-stack tbody td[colspan]{display:block;}
+        .table-stack tbody td[colspan]{text-align:center !important;}
+        /* Status select inside an action row takes the full width */
+        .table-stack tbody td.table-stack-actions form{flex:1 1 100%;}
+        .table-stack tbody td.table-stack-actions .form-select{width:100%; min-height:var(--simaksi-touch);}
+    }
+    /* At table widths Bootstrap's .text-break (word-break:break-word) lets a column shrink to one letter
+       ("Ran / u / Pani"). break-word only breaks a word that cannot fit, so each column keeps its longest
+       word whole; a table that grows too wide scrolls inside .table-responsive. */
+    @media (min-width: 768px){
+        .table-stack .text-break{word-break:normal !important; overflow-wrap:break-word !important;}
+    }
+    /* Mark a thumbnail column's header and cells with .table-col-thumb: it gives way while the table is a table
+       but too narrow (the widest, admin pendaftaran, fits from 1600px). Phones keep it in the stacked card. */
+    @media (min-width: 768px) and (max-width: 1599.98px){
+        .table-stack .table-col-thumb{display:none;}
+    }
 
     /* ===== Badges (status) ===== */
     .badge{display:inline-flex; align-items:center; gap:var(--simaksi-space-1); border-radius:var(--simaksi-radius-pill); padding:var(--simaksi-space-1) var(--simaksi-space-3); font-size:var(--simaksi-fs-xs); font-weight:700; line-height:1.6; letter-spacing:.02em;}
@@ -260,6 +324,14 @@
     .page-heading{margin-bottom:var(--simaksi-space-6);}
     .page-heading h1{font-size:var(--simaksi-fs-xl); margin-bottom:var(--simaksi-space-1);}
     .page-heading p{color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); margin-bottom:0;}
+    .page-heading-eyebrow{display:block; color:var(--simaksi-accent); font-size:var(--simaksi-fs-xs); font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-bottom:var(--simaksi-space-1);}
+    /* Title block + actions side by side; actions drop below on phones */
+    .page-heading-bar{display:flex; align-items:flex-end; justify-content:space-between; gap:var(--simaksi-space-4); flex-wrap:wrap;}
+    .page-heading-actions{display:flex; flex-wrap:wrap; gap:var(--simaksi-space-2);}
+    @media (max-width: 575.98px){
+        .page-heading-bar{flex-direction:column; align-items:stretch;}
+        .page-heading-actions > .btn{flex:1 1 auto;}
+    }
     .empty-state{padding:var(--simaksi-space-12) var(--simaksi-space-4); text-align:center; color:var(--simaksi-muted);}
 
     /* ===== Utilities shared by pages (replace inline style="" in markup) ===== */
@@ -276,7 +348,16 @@
     .simaksi-map{height:420px; border-radius:var(--simaksi-radius-card); border:1px solid var(--simaksi-border);}
     @media (max-width: 575.98px){ .simaksi-map{height:320px;} }
     .simaksi-map-compact{height:320px;}
-    .simaksi-sticky{top:96px;}
+    /* z-index:1 keeps sticky cards under sticky bars (Bootstrap sticky-*-top uses 1020, same as the admin topbar) */
+    .simaksi-sticky{top:96px; z-index:1;}
+    /* Label / value list for detail pages: stacked on phones, two columns from 576px */
+    .simaksi-dl{display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--simaksi-space-1) var(--simaksi-space-4); margin:0;}
+    .simaksi-dl dt{color:var(--simaksi-muted); font-size:var(--simaksi-fs-sm); font-weight:600;}
+    .simaksi-dl dd{margin:0 0 var(--simaksi-space-3); overflow-wrap:anywhere; color:var(--simaksi-text);}
+    @media (min-width: 576px){
+        .simaksi-dl{grid-template-columns:minmax(128px, 34%) minmax(0, 1fr);}
+        .simaksi-dl dd{margin-bottom:var(--simaksi-space-2);}
+    }
     .simaksi-minw-card{min-width:min(256px, 100%);}
     .simaksi-measure{max-width:72ch;}
     .simaksi-list{padding-left:var(--simaksi-space-6);}
@@ -309,9 +390,32 @@
     .timeline-item .timeline-title{font-weight:700; font-size:var(--simaksi-fs-sm); color:var(--simaksi-text);}
     .timeline-item .timeline-meta{font-size:var(--simaksi-fs-xs); color:var(--simaksi-muted);}
     /* Dark hero band on public pages: white text on accent (7.13:1) */
-    .simaksi-hero{background:var(--simaksi-accent); color:#fff; border:0;}
+    .simaksi-hero{background:var(--simaksi-ridge) bottom / 100% 48% no-repeat, linear-gradient(135deg, var(--simaksi-sidebar), var(--simaksi-accent)); color:#fff; border:0; position:relative; overflow:hidden;}
     .simaksi-hero .text-white-50{color:rgba(255,255,255,.88) !important;}
     .simaksi-hero :focus-visible{outline-color:#fff;}
+
+    /* Link cards: small lift on hover/keyboard focus (off under reduced motion, see Accessibility) */
+    .card-lift{transition:transform var(--simaksi-dur-base) var(--simaksi-ease), box-shadow var(--simaksi-dur-base) var(--simaksi-ease), border-color var(--simaksi-dur-fast) ease;}
+    .card-lift:hover,.card-lift:focus-within{transform:translateY(-2px); box-shadow:var(--simaksi-shadow-lg);}
+
+    /* Auth pages (login/register): brand panel + form card, panel hidden below 992px */
+    .auth-split{display:grid; grid-template-columns:minmax(0,1fr); gap:var(--simaksi-space-6); align-items:stretch;}
+    .auth-panel{display:flex; flex-direction:column; justify-content:center; gap:var(--simaksi-space-6); padding:var(--simaksi-space-12) var(--simaksi-space-8) calc(var(--simaksi-space-12) + 48px); border-radius:var(--simaksi-radius-card); background:var(--simaksi-ridge) bottom / 100% 30% no-repeat, linear-gradient(160deg, var(--simaksi-sidebar), var(--simaksi-accent)); color:#fff;}
+    .auth-panel :focus-visible{outline-color:#fff;}
+    .auth-panel-brand{display:flex; align-items:center; gap:var(--simaksi-space-3);}
+    .auth-panel-brand-name{color:#fff; font-weight:800; font-size:var(--simaksi-fs-base); line-height:var(--simaksi-lh-heading);}
+    .auth-panel-logo{width:56px; height:56px; border-radius:var(--simaksi-radius-control); background:#fff; padding:6px; object-fit:contain;}
+    .auth-panel-title{color:#fff; font-size:var(--simaksi-fs-3xl); font-weight:800; line-height:var(--simaksi-lh-heading); letter-spacing:-.01em; margin:0;}
+    .auth-panel-lead{color:rgba(255,255,255,.88); font-size:var(--simaksi-fs-base); margin:0;}
+    .auth-panel-points{list-style:none; padding:0; margin:0; display:grid; gap:var(--simaksi-space-3);}
+    .auth-panel-points li{display:flex; align-items:flex-start; gap:var(--simaksi-space-3); color:#fff; font-weight:600;}
+    .auth-panel-points i{color:#86efac; margin-top:4px;}
+    @media (min-width: 992px){
+        .auth-split{grid-template-columns:minmax(0,5fr) minmax(0,6fr);}
+    }
+    @media (max-width: 991.98px){
+        .auth-panel{display:none;}
+    }
 
     /* ===== SweetAlert2: buttons follow the palette (colors set in JS are overridden here) ===== */
     .swal2-popup{border-radius:var(--simaksi-radius-modal) !important; font-family:var(--simaksi-font) !important;}

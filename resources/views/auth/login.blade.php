@@ -21,6 +21,12 @@
 
         .auth-page{ min-height:100vh; display:flex; padding:var(--simaksi-space-6) var(--simaksi-space-4); }
         .auth-shell{ width:100%; max-width:440px; margin:auto; animation:slideUp .4s ease; }
+        /* From 992px the brand panel (partials/auth-panel) sits left of the card and carries the brand */
+        @media (min-width:992px){
+            .auth-shell{ max-width:1040px; }
+            .auth-card{ display:flex; flex-direction:column; justify-content:center; }
+            .auth-card > .auth-brand{ display:none; }
+        }
 
         @keyframes slideUp{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:translateY(0);} }
 
@@ -157,6 +163,9 @@
     <div class="auth-shell">
         <a href="{{ url('/') }}" class="auth-back"><i class="fa fa-arrow-left" aria-hidden="true"></i> Kembali ke Beranda</a>
 
+        <div class="auth-split">
+        @include('partials.auth-panel', ['heading' => 'Satu akun untuk semua pendakianmu', 'points' => ['Ajukan SIMAKSI online', 'Pantau status persetujuan', 'Cetak bukti izin PDF']])
+
         <div class="auth-card">
             <div class="auth-brand">
                 <span class="auth-brand-icon"><img src="{{ asset('images/logo.png') }}" alt="Logo SIMAKSI"></span>
@@ -197,10 +206,10 @@
                 @csrf
 
                 <div class="form-group">
-                    <label class="form-label">Email</label>
+                    <label class="form-label" for="email">Email</label>
                     <div class="input-wrap">
                         <i class="fa fa-envelope field-icon" aria-hidden="true"></i>
-                        <input type="email" name="email" class="form-input" aria-label="Email" placeholder="masukkan@email.com" required value="{{ old('email') }}" maxlength="100" autocomplete="email">
+                        <input type="email" name="email" id="email" class="form-input" placeholder="masukkan@email.com" required value="{{ old('email') }}" maxlength="100" autocomplete="email">
                     </div>
                 </div>
 
@@ -240,6 +249,7 @@
                 Belum punya akun? <a href="{{ route('register') }}">Daftar Sekarang</a>
             </div>
         </div>
+    </div>
     </div>
     </main>
 
