@@ -25,4 +25,38 @@ class PendaftaranCreatePageTest extends TestCase
 
         $this->actingAs($user)->get('/pendaftaran/create')->assertOk();
     }
+
+    private function createPage(): string
+    {
+        config(['services.peminjaman_api.url' => '']);
+        Http::fake();
+
+        $user = User::create([
+            'nama_lengkap' => 'Pendaki Uji',
+            'email' => 'pendaki.uji@example.test',
+            'password' => 'sandi-tes-pengguna',
+            'role' => 'user',
+        ]);
+
+        return $this->actingAs($user)->get('/pendaftaran/create')->assertOk()->getContent();
+    }
+
+    /**
+     * The change listener is attached on DOMContentLoaded, which waits for snap.js and Bootstrap from CDNs.
+     * A gunung chosen before that (or restored by the browser) fires no change we hear, so the page must
+     * load routes for an already-chosen gunung right after attaching the listener.
+     */
+    public function test_routes_load_for_a_gunung_chosen_before_the_listener(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '/gunungSelect\.addEventListener\(\'change\'[\s\S]*?if \(gunungSelect\.value\) \{\s*loadRute\(gunungSelect\.value\);/',
+            $this->createPage()
+        );
+    }
+
+    /** jQuery is not loaded on this page: an unguarded $(...) throws "$ is not defined". */
+    public function test_page_does_not_call_jquery_unguarded(): void
+    {
+        $this->assertStringNotContainsString('$(document)', $this->createPage());
+    }
 }
