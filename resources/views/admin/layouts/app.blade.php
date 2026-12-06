@@ -47,6 +47,11 @@
         html, body{height:100%;}
         a{ text-decoration:none; }
 
+        /* Skip link (same as layouts/main) and its focus target */
+        .skip-link{position:absolute; left:var(--simaksi-space-4); top:-100px; z-index:1100; background:var(--simaksi-card); color:var(--simaksi-accent); font-weight:700; padding:var(--simaksi-space-3) var(--simaksi-space-4); border-radius:var(--simaksi-radius-control); box-shadow:var(--simaksi-shadow-lg);}
+        .skip-link:focus{top:var(--simaksi-space-3);}
+        .admin-content-wrap:focus{outline:none;}
+
         /* Admin tables are dense: compact buttons on desktop, full touch size on touch screens */
         .btn-sm{min-height:var(--simaksi-touch-compact); padding:6px var(--simaksi-space-3);}
         @media (pointer: coarse){
@@ -104,6 +109,20 @@
         .sidebar-brand-text{ line-height:var(--simaksi-lh-heading); }
         .sidebar-brand-text .name{ color:#fff; font-weight:800; font-size:var(--simaksi-fs-base); display:block; }
         .sidebar-brand-text .sub{ color:rgba(255,255,255,.72); font-size:var(--simaksi-fs-xs); font-weight:500; }
+        .sidebar-close-btn{
+            display:none;
+            margin-left:auto;
+            width:var(--simaksi-touch);
+            height:var(--simaksi-touch);
+            flex-shrink:0;
+            align-items:center;
+            justify-content:center;
+            border:1px solid rgba(255,255,255,.16);
+            border-radius:var(--simaksi-radius-control);
+            background:transparent;
+            color:#fff;
+        }
+        .sidebar-close-btn:hover{ background:rgba(255,255,255,.08); }
 
         .sidebar-nav{
             padding:var(--simaksi-space-4) var(--simaksi-space-3);
@@ -163,18 +182,29 @@
 
         /* Mobile sidebar off-canvas */
         @media (max-width: 991.98px){
+            /* Closed: off screen AND hidden, so its links leave the tab order and the
+               accessibility tree. visibility flips only after the slide-out ends. */
             .admin-sidebar{
                 position:fixed;
                 left:0;
                 top:0;
+                width:min(84vw, var(--sidebar-width));
+                height:100vh;
+                height:100dvh; /* visible viewport on iOS Safari, so Logout never hides under the toolbar */
+                visibility:hidden;
                 transform:translateX(-100%);
-                transition:transform .25s ease;
+                transition:transform .25s ease, visibility 0s linear .25s;
                 box-shadow:0 0 0 rgba(0,0,0,0);
             }
             .admin-sidebar.show{
+                visibility:visible;
                 transform:translateX(0);
+                transition:transform .25s ease, visibility 0s;
                 box-shadow:12px 0 32px rgba(0,0,0,.25);
             }
+            .sidebar-close-btn{ display:inline-flex; }
+            .sidebar-brand{ padding:var(--simaksi-space-3) var(--simaksi-space-3) var(--simaksi-space-3) var(--simaksi-space-4); }
+            body.admin-sidebar-open{ overflow:hidden; }
             .sidebar-backdrop{
                 display:none;
                 position:fixed;
@@ -278,6 +308,9 @@
         @media (max-width: 575.98px){
             .admin-user-meta{ display:none; }
             .admin-user-pill{ padding:var(--simaksi-space-1); }
+            /* Compact topbar: title only */
+            .admin-topbar{ height:56px; }
+            .breadcrumb-simaksi .crumb-trail{ display:none; }
         }
 
         /* Content wrapper */
@@ -334,40 +367,44 @@
     </style>
 </head>
 <body>
+    <a class="skip-link" href="#admin-content">Lewati ke konten</a>
     <div class="admin-shell">
 
-        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+        <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
 
         <!-- ================= SIDEBAR ================= -->
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="sidebar-brand">
-                <div class="sidebar-brand-icon"><i class="fas fa-mountain"></i></div>
+                <div class="sidebar-brand-icon" aria-hidden="true"><i class="fas fa-mountain"></i></div>
                 <div class="sidebar-brand-text">
                     <span class="name">SIMAKSI</span>
                     <span class="sub">Admin Panel</span>
                 </div>
+                <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="Tutup menu">
+                    <i class="fas fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
 
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="Menu admin">
                 <div class="nav-section-label">Menu Utama</div>
-                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
-                    <i class="fas fa-gauge-high"></i> Dashboard
+                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+                    <i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.gunung.*') ? 'active' : '' }}" href="{{ route('admin.gunung.index') }}">
-                    <i class="fas fa-mountain"></i> Manajemen Gunung
+                <a class="nav-link {{ request()->routeIs('admin.gunung.*') ? 'active' : '' }}" href="{{ route('admin.gunung.index') }}" @if(request()->routeIs('admin.gunung.*')) aria-current="page" @endif>
+                    <i class="fas fa-mountain" aria-hidden="true"></i> Manajemen Gunung
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.rute-pendakian.*') ? 'active' : '' }}" href="{{ route('admin.rute-pendakian.index') }}">
-                    <i class="fas fa-route"></i> Manajemen Rute
+                <a class="nav-link {{ request()->routeIs('admin.rute-pendakian.*') ? 'active' : '' }}" href="{{ route('admin.rute-pendakian.index') }}" @if(request()->routeIs('admin.rute-pendakian.*')) aria-current="page" @endif>
+                    <i class="fas fa-route" aria-hidden="true"></i> Manajemen Rute
                 </a>
-                <a class="nav-link {{ request()->routeIs('admin.pendaftaran.*') ? 'active' : '' }}" href="{{ route('admin.pendaftaran.index') }}">
-                    <i class="fas fa-clipboard-list"></i> Manajemen Pendaftaran
+                <a class="nav-link {{ request()->routeIs('admin.pendaftaran.*') ? 'active' : '' }}" href="{{ route('admin.pendaftaran.index') }}" @if(request()->routeIs('admin.pendaftaran.*')) aria-current="page" @endif>
+                    <i class="fas fa-clipboard-list" aria-hidden="true"></i> Manajemen Pendaftaran
                 </a>
                 {{-- Menu Manajemen Pembayaran dihilangkan sesuai permintaan --}}
                 {{-- <a class="nav-link" href="{{ route('admin.pembayaran.index') }}"><i class="fas fa-credit-card"></i> Manajemen Pembayaran</a> --}}
                 {{-- Menu Verifikasi Peminjaman dihilangkan sesuai permintaan --}}
                 {{-- <a class="nav-link" href="{{ route('admin.peminjaman.index') }}"><i class="fas fa-tools"></i> Verifikasi Peminjaman</a> --}}
-                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
-                    <i class="fas fa-users"></i> Manajemen User
+                <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}" @if(request()->routeIs('admin.users.*')) aria-current="page" @endif>
+                    <i class="fas fa-users" aria-hidden="true"></i> Manajemen User
                 </a>
                 {{-- Menu Kembali ke User dihilangkan sesuai permintaan --}}
                 {{-- <a class="nav-link" href="{{ route('dashboard') }}"><i class="fas fa-arrow-left"></i> Kembali ke User</a> --}}
@@ -377,7 +414,7 @@
                 <form method="POST" action="{{ route('logout') }}" data-confirm-message="Yakin ingin logout dari panel admin?" data-confirm-title="Konfirmasi Logout" data-confirm-ok="Ya, logout">
                     @csrf
                     <button type="submit" class="btn w-100 text-start">
-                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                        <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i> Logout
                     </button>
                 </form>
             </div>
@@ -389,8 +426,8 @@
             <!-- Topbar -->
             <header class="admin-topbar">
                 <div class="topbar-left">
-                    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="Buka menu">
-                        <i class="fas fa-bars"></i>
+                    <button class="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="Buka menu" aria-controls="adminSidebar" aria-expanded="false">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </button>
                     @php
                         $__pageTitle = trim(str_replace('- Admin', '', $__env->yieldContent('title', 'Dashboard')));
@@ -404,7 +441,7 @@
 
                 <div class="topbar-right">
                     <div class="admin-user-pill">
-                        <div class="admin-user-avatar">{{ strtoupper(substr(Auth::user()->nama_lengkap ?? 'A', 0, 1)) }}</div>
+                        <div class="admin-user-avatar" aria-hidden="true">{{ strtoupper(substr(Auth::user()->nama_lengkap ?? 'A', 0, 1)) }}</div>
                         <div class="admin-user-meta">
                             <span class="u-name">{{ Auth::user()->nama_lengkap }}</span>
                             <span class="u-role">Administrator</span>
@@ -414,18 +451,18 @@
             </header>
 
             <!-- Content -->
-            <main class="admin-content-wrap">
+            <main class="admin-content-wrap" id="admin-content" tabindex="-1">
                 @if(session('success'))
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
                 @if(session('error'))
                     <div class="alert alert-danger alert-dismissible fade show" role="alert">
                         {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
@@ -463,23 +500,78 @@
     </script>
 
     <script>
-        // Sidebar toggle (mobile off-canvas)
+        // Sidebar toggle (mobile off-canvas): focus moves in on open and back to
+        // the toggle on close; Escape, the close button and the backdrop all close it.
         (function(){
             const sidebar = document.getElementById('adminSidebar');
             const toggleBtn = document.getElementById('sidebarToggleBtn');
+            const closeBtn = document.getElementById('sidebarCloseBtn');
             const backdrop = document.getElementById('sidebarBackdrop');
+            const pageBehind = document.querySelector('.admin-main');
+            if (!sidebar) return;
 
-            function openSidebar(){ sidebar.classList.add('show'); backdrop.classList.add('show'); }
-            function closeSidebar(){ sidebar.classList.remove('show'); backdrop.classList.remove('show'); }
+            function isOpen(){ return sidebar.classList.contains('show'); }
+
+            function openSidebar(){
+                sidebar.classList.add('show');
+                if (backdrop) backdrop.classList.add('show');
+                document.body.classList.add('admin-sidebar-open');
+                // the page under the backdrop leaves the tab order and the accessibility tree
+                if (pageBehind) pageBehind.inert = true;
+                if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+                const firstLink = sidebar.querySelector('.nav-link');
+                if (firstLink) firstLink.focus();
+            }
+
+            function closeSidebar(returnFocus){
+                if (!isOpen()) return;
+                sidebar.classList.remove('show');
+                if (backdrop) backdrop.classList.remove('show');
+                document.body.classList.remove('admin-sidebar-open');
+                if (pageBehind) pageBehind.inert = false; // before focusing the toggle, which lives in it
+                if (toggleBtn){
+                    toggleBtn.setAttribute('aria-expanded', 'false');
+                    if (returnFocus) toggleBtn.focus();
+                }
+            }
 
             if (toggleBtn){
                 toggleBtn.addEventListener('click', function(){
-                    sidebar.classList.contains('show') ? closeSidebar() : openSidebar();
+                    isOpen() ? closeSidebar(true) : openSidebar();
                 });
             }
-            if (backdrop){
-                backdrop.addEventListener('click', closeSidebar);
-            }
+            if (closeBtn) closeBtn.addEventListener('click', function(){ closeSidebar(true); });
+            if (backdrop) backdrop.addEventListener('click', function(){ closeSidebar(true); });
+
+            document.addEventListener('keydown', function(e){
+                if (!isOpen()) return;
+                if (e.key === 'Escape'){
+                    closeSidebar(true);
+                    return;
+                }
+                // Keep Tab inside the open panel: the page behind is covered by the backdrop
+                if (e.key === 'Tab'){
+                    const items = Array.from(sidebar.querySelectorAll('a[href], button:not([disabled])'));
+                    if (!items.length) return;
+                    const first = items[0];
+                    const last = items[items.length - 1];
+                    if (e.shiftKey && document.activeElement === first){
+                        e.preventDefault();
+                        last.focus();
+                    } else if (!e.shiftKey && document.activeElement === last){
+                        e.preventDefault();
+                        first.focus();
+                    } else if (!sidebar.contains(document.activeElement)){
+                        e.preventDefault();
+                        first.focus();
+                    }
+                }
+            });
+
+            // Growing past the breakpoint turns the panel into the static sidebar: drop open state
+            const desktop = window.matchMedia('(min-width: 992px)');
+            const onChange = function(){ if (desktop.matches) closeSidebar(false); };
+            desktop.addEventListener ? desktop.addEventListener('change', onChange) : desktop.addListener(onChange);
         })();
     </script>
     <script>
@@ -512,12 +604,14 @@
                 if (feedback) feedback.remove();
             }
 
-            function validateName(el) {
+            function validateName(el, typing) {
                 const raw = String(el.value || '');
                 const cleaned = raw.replace(/[^A-Za-z0-9\s'.,-]/g, '').replace(/\s{2,}/g, ' ');
-                if (cleaned !== raw) el.value = cleaned;
-                const value = normalizeSpaces(el.value);
-                el.value = value;
+                const value = normalizeSpaces(cleaned);
+                // While typing, keep the space just typed (trimming it made multi-word names impossible);
+                // the field is tidied fully on change (leaving the field) and on submit.
+                const shown = typing ? cleaned.replace(/^\s+/, '') : value;
+                if (shown !== raw) el.value = shown;
                 if (!value) return setInvalid(el, 'Field ini wajib diisi.'), false;
                 if (value.length < 3) return setInvalid(el, 'Minimal 3 karakter.'), false;
                 if (/^\d+$/.test(value)) return setInvalid(el, 'Tidak boleh hanya angka.'), false;
@@ -557,9 +651,9 @@
                 return true;
             }
 
-            function validateField(el) {
+            function validateField(el, typing = false) {
                 switch (el.dataset.validate) {
-                    case 'name': return validateName(el);
+                    case 'name': return validateName(el, typing);
                     case 'email': return validateEmail(el);
                     case 'price': return validateNumber(el, true, null);
                     case 'quantity': return validateNumber(el, false, null);
@@ -572,7 +666,7 @@
             document.addEventListener('input', function (e) {
                 const el = e.target;
                 if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
-                if (el.dataset.validate) validateField(el);
+                if (el.dataset.validate) validateField(el, true);
             });
 
             document.addEventListener('change', function (e) {
