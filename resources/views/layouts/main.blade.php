@@ -124,6 +124,29 @@
         .navbar-user-role{font-size:var(--simaksi-fs-xs); color:rgba(255,255,255,.72);}
         .navbar-auth-actions{display:flex; align-items:center; gap:var(--simaksi-space-2); flex-wrap:nowrap;}
 
+        /* Desktop: search behind an icon, account actions in one menu */
+        .navbar-icon-btn{
+            width:var(--simaksi-touch); height:var(--simaksi-touch); border-radius:50%;
+            display:inline-flex; align-items:center; justify-content:center;
+            background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.20); color:#ffffff;
+            transition:background-color .15s ease;
+        }
+        .navbar-icon-btn:hover, .navbar-icon-btn[aria-expanded="true"]{background:rgba(255,255,255,.18);}
+        .navbar-search-menu{width:320px; padding:var(--simaksi-space-3); border-radius:var(--simaksi-radius-card); margin-top:var(--simaksi-space-2) !important;}
+        .navbar-user-toggle{
+            display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
+            min-height:var(--simaksi-touch); padding:var(--simaksi-space-1) var(--simaksi-space-3) var(--simaksi-space-1) var(--simaksi-space-1);
+            border-radius:var(--simaksi-radius-pill); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.20); color:#ffffff;
+            transition:background-color .15s ease;
+        }
+        .navbar-user-toggle:hover, .navbar-user-toggle[aria-expanded="true"]{background:rgba(255,255,255,.18);}
+        .navbar-user-toggle .navbar-user-name{max-width:140px;}
+        .navbar-user-caret{font-size:.7rem; opacity:.8;}
+        .navbar-user-menu{min-width:240px; padding:var(--simaksi-space-2); border-radius:var(--simaksi-radius-card); margin-top:var(--simaksi-space-2) !important;}
+        .navbar-user-menu-head{padding:var(--simaksi-space-2) var(--simaksi-space-3) var(--simaksi-space-3); border-bottom:1px solid var(--simaksi-border); margin-bottom:var(--simaksi-space-2); max-width:280px;}
+        .navbar-user-menu .dropdown-item{border-radius:var(--simaksi-radius-control); padding:var(--simaksi-space-2) var(--simaksi-space-3); min-height:var(--simaksi-touch); display:flex; align-items:center;}
+        .navbar-user-menu .dropdown-item.text-danger:hover{background:var(--simaksi-danger-bg);}
+
         /* Mobile collapse panel */
         @media (max-width: 991.98px){
             .navbar-shell{flex-wrap:wrap; gap:var(--simaksi-space-3);}
@@ -171,12 +194,24 @@
             ['label' => 'Home', 'href' => auth()->check() ? (auth()->user()->role === 'admin' ? route('admin.dashboard') : route('dashboard')) : route('landing'), 'active' => $homeActive],
             ['label' => 'Gunung', 'href' => route('gunung.index'), 'active' => request()->routeIs('gunung.*')],
             ['label' => 'Rute', 'href' => route('rute_pendakian.index'), 'active' => request()->routeIs('rute_pendakian.*', 'rute.by-gunung')],
-            ['label' => 'Panduan', 'href' => route('panduan'), 'active' => request()->routeIs('panduan')],
-            ['label' => 'Tentang', 'href' => route('tentang'), 'active' => request()->routeIs('tentang')],
         ];
+        $aboutItem = ['label' => 'Tentang', 'href' => route('tentang'), 'active' => request()->routeIs('tentang')];
+        $panduanItem = ['label' => 'Panduan', 'href' => route('panduan'), 'active' => request()->routeIs('panduan')];
         if (auth()->check()) {
-            $navItems[] = ['label' => 'Isi Formulir SIMAKSI', 'href' => route('pendaftaran.index'), 'active' => request()->routeIs('pendaftaran.*')];
+            // Signed in: "Tentang" moves into the user menu so the bar keeps five links.
+            $navItems[] = ['label' => 'Pendaftaran', 'href' => route('pendaftaran.index'), 'active' => request()->routeIs('pendaftaran.*')];
+            $navItems[] = $panduanItem;
+            $mobileItems = array_merge($navItems, [$aboutItem]);
+        } else {
+            $navItems[] = $panduanItem;
+            $navItems[] = $aboutItem;
+            $mobileItems = $navItems;
         }
+        $account = auth()->user();
+        $accountName = $account ? ($account->nama_lengkap ?: $account->name ?: 'Pengguna') : null;
+        $accountInitial = $account ? strtoupper(mb_substr($accountName, 0, 1)) : null;
+        $accountRole = $account && $account->role === 'admin' ? 'Admin' : 'Pendaki';
+        $accountHome = $account && $account->role === 'admin' ? route('admin.dashboard') : route('dashboard');
     @endphp
 
     <!-- ================= NAVBAR ================= -->
@@ -199,32 +234,44 @@
                 </div>
 
                 <div class="navbar-actions-wrap d-none d-lg-flex">
-                    <form action="{{ route('gunung.search') }}" method="GET" class="navbar-search-form" data-search-form>
-                        <div class="search-container">
-                            <i class="fas fa-search search-icon"></i>
-                            <input id="navbarSearchInput" type="text" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Cari gunung..." aria-label="Cari gunung" class="navbar-search-input" autocomplete="off" data-search-input maxlength="100">
-                            <button id="navbarSearchClear" type="button" class="btn-clear-search" aria-label="Hapus">
-                                <i class="fas fa-times"></i>
-                            </button>
-                            <button type="submit" class="btn-search">
-                                <i class="fas fa-search"></i>
-                            </button>
+                    <div class="dropdown">
+                        <button type="button" class="navbar-icon-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Cari gunung">
+                            <i class="fas fa-search" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end navbar-search-menu">
+                            <form action="{{ route('gunung.search') }}" method="GET" class="navbar-search-form" role="search" data-search-form>
+                                <label for="navbarSearchInput" class="form-label fw-semibold simaksi-fs-sm mb-2">Cari gunung</label>
+                                <div class="d-flex gap-2">
+                                    <input id="navbarSearchInput" type="search" name="q" value="{{ request()->get('q') ?? '' }}" placeholder="Nama gunung atau lokasi" class="form-control" autocomplete="off" data-search-input maxlength="100">
+                                    <button type="submit" class="btn btn-simaksi-primary text-white" aria-label="Cari"><i class="fas fa-search" aria-hidden="true"></i></button>
+                                </div>
+                            </form>
                         </div>
-                    </form>
+                    </div>
 
                     @auth
-                        <div class="navbar-auth-actions">
-                            <div class="navbar-user-pill">
-                                <div class="navbar-user-avatar">{{ strtoupper(substr(Auth::user()->nama_lengkap ?? Auth::user()->name ?? 'U', 0, 1)) }}</div>
-                                <div class="navbar-user-meta">
-                                    <div class="navbar-user-name">{{ Auth::user()->nama_lengkap ?? Auth::user()->name }}</div>
-                                    <div class="navbar-user-role">Pendaki</div>
-                                </div>
-                            </div>
-                            <form action="{{ route('logout') }}" method="POST" class="m-0" data-confirm-message="Yakin ingin logout dari akun ini?" data-confirm-title="Konfirmasi Logout" data-confirm-ok="Ya, logout">
-                                @csrf
-                                <button type="submit" class="btn btn-simaksi-danger fw-bold"><i class="fas fa-sign-out-alt me-1"></i> Logout</button>
-                            </form>
+                        <div class="dropdown">
+                            <button type="button" class="navbar-user-toggle" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun {{ $accountName }}">
+                                <span class="navbar-user-avatar" aria-hidden="true">{{ $accountInitial }}</span>
+                                <span class="navbar-user-name">{{ $accountName }}</span>
+                                <i class="fas fa-chevron-down navbar-user-caret" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end navbar-user-menu">
+                                <li class="navbar-user-menu-head">
+                                    <div class="fw-bold text-truncate">{{ $accountName }}</div>
+                                    <div class="text-muted simaksi-fs-xs text-truncate">{{ $account->email }} · {{ $accountRole }}</div>
+                                </li>
+                                <li><a class="dropdown-item" href="{{ $accountHome }}"><i class="fas fa-gauge-high fa-fw me-2" aria-hidden="true"></i>Dashboard</a></li>
+                                <li><a class="dropdown-item" href="{{ route('pendaftaran.index') }}"><i class="fas fa-file-signature fa-fw me-2" aria-hidden="true"></i>Pendaftaran saya</a></li>
+                                <li><a class="dropdown-item" href="{{ route('tentang') }}"><i class="fas fa-circle-info fa-fw me-2" aria-hidden="true"></i>Tentang SIMAKSI</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form action="{{ route('logout') }}" method="POST" class="m-0" data-confirm-message="Yakin ingin logout dari akun ini?" data-confirm-title="Konfirmasi Logout" data-confirm-ok="Ya, logout">
+                                        @csrf
+                                        <button type="submit" class="dropdown-item text-danger"><i class="fas fa-sign-out-alt fa-fw me-2" aria-hidden="true"></i>Logout</button>
+                                    </form>
+                                </li>
+                            </ul>
                         </div>
                     @else
                         <div class="navbar-auth-actions">
@@ -241,12 +288,9 @@
                 <!-- ============ MOBILE COLLAPSE PANEL ============ -->
                 <div class="collapse app-navbar-collapse w-100 d-lg-none" id="appNavbarCollapse">
                     <ul class="nav app-navbar-nav">
-                        @foreach ($navItems as $item)
+                        @foreach ($mobileItems as $item)
                             <li class="nav-item"><a href="{{ $item['href'] }}" class="nav-link {{ $item['active'] ? 'active' : '' }}" @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a></li>
                         @endforeach
-                        @guest
-                            <li class="nav-item"><a href="{{ route('login') }}" class="nav-link">Isi Formulir SIMAKSI</a></li>
-                        @endguest
                     </ul>
 
                     <form action="{{ route('gunung.search') }}" method="GET" class="mt-2" data-search-form>
@@ -262,10 +306,10 @@
                     <div class="mt-2 navbar-auth-actions">
                         @auth
                             <div class="navbar-user-pill w-100 justify-content-start">
-                                <div class="navbar-user-avatar">{{ strtoupper(substr(Auth::user()->nama_lengkap ?? Auth::user()->name ?? 'U', 0, 1)) }}</div>
+                                <div class="navbar-user-avatar" aria-hidden="true">{{ $accountInitial }}</div>
                                 <div class="navbar-user-meta">
-                                    <div class="navbar-user-name">{{ Auth::user()->nama_lengkap ?? Auth::user()->name }}</div>
-                                    <div class="navbar-user-role">Pendaki</div>
+                                    <div class="navbar-user-name">{{ $accountName }}</div>
+                                    <div class="navbar-user-role">{{ $accountRole }}</div>
                                 </div>
                             </div>
                             <form action="{{ route('logout') }}" method="POST" class="m-0" data-confirm-message="Yakin ingin logout dari akun ini?" data-confirm-title="Konfirmasi Logout" data-confirm-ok="Ya, logout">
