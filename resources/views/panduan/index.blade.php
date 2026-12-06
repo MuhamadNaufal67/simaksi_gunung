@@ -3,17 +3,16 @@
 @section('title', 'Panduan Pendakian - SIMAKSI')
 
 @section('content')
-<section class="container py-4 py-md-5">
-    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
-        <div>
-            <h1 class="h2 fw-bold mb-2"><i class="fa fa-compass simaksi-icon me-2" aria-hidden="true"></i>Panduan Pendakian Gunung</h1>
-            <p class="text-muted mb-0">Ikuti langkah-langkah berikut agar pendakianmu aman, nyaman, dan sesuai prosedur resmi.</p>
-        </div>
-    </div>
+<section aria-labelledby="panduanTitle">
+    <header class="page-heading">
+        <span class="page-heading-eyebrow">Sebelum mendaki</span>
+        <h1 id="panduanTitle" class="fw-bold"><i class="fa fa-compass simaksi-icon me-2" aria-hidden="true"></i>Panduan Pendakian Gunung</h1>
+        <p class="simaksi-measure">Ikuti langkah-langkah berikut agar pendakianmu aman, nyaman, dan sesuai prosedur resmi.</p>
+    </header>
 
-    <div class="row g-3">
-        <div class="col-12">
-            <div class="card-simaksi p-4 h-100 hover-simaksi">
+    <ol class="row g-3 list-unstyled mb-0">
+        <li class="col-12">
+            <div class="card-simaksi p-4 h-100">
                 <div class="d-flex gap-3">
                     <div class="simaksi-icon-tile" aria-hidden="true">
                         <i class="fa fa-clipboard-check"></i>
@@ -24,9 +23,9 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </li>
 
-        <div class="col-12 col-md-6">
+        <li class="col-12 col-md-6">
             <div class="card-simaksi p-4 h-100">
                 <div class="d-flex gap-3">
                     <div class="simaksi-icon-tile" aria-hidden="true">
@@ -38,9 +37,9 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </li>
 
-        <div class="col-12 col-md-6">
+        <li class="col-12 col-md-6">
             <div class="card-simaksi p-4 h-100">
                 <div class="d-flex gap-3">
                     <div class="simaksi-icon-tile" aria-hidden="true">
@@ -52,9 +51,9 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </li>
 
-        <div class="col-12 col-md-6">
+        <li class="col-12 col-md-6">
             <div class="card-simaksi p-4 h-100">
                 <div class="d-flex gap-3">
                     <div class="simaksi-icon-tile" aria-hidden="true">
@@ -66,9 +65,9 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </li>
 
-        <div class="col-12 col-md-6">
+        <li class="col-12 col-md-6">
             <div class="card-simaksi p-4 h-100">
                 <div class="d-flex gap-3">
                     <div class="simaksi-icon-tile" aria-hidden="true">
@@ -80,9 +79,8 @@
                     </div>
                 </div>
             </div>
-        </div>
-
-    </div>
+        </li>
+    </ol>
 </section>
 @endsection
 

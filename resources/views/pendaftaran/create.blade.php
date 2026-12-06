@@ -7,13 +7,13 @@
 <div class="app-content">
     {{-- ===================== Page Heading + Breadcrumb ===================== --}}
     <div class="page-heading">
-        <div class="breadcrumb-simaksi">
+        <nav class="breadcrumb-simaksi" aria-label="Breadcrumb">
             <a href="{{ route('dashboard') }}">Home</a>
-            <span class="mx-2">/</span>
-            <span>SIMAKSI</span>
-            <span class="mx-2">/</span>
-            <span class="fw-semibold">Tambah Pendaftaran</span>
-        </div>
+            <span class="mx-2" aria-hidden="true">/</span>
+            <a href="{{ route('pendaftaran.index') }}">Pendaftaran</a>
+            <span class="mx-2" aria-hidden="true">/</span>
+            <span class="fw-semibold" aria-current="page">Tambah</span>
+        </nav>
         <h1 class="fw-bold"><i class="fa fa-file-pen simaksi-icon me-2" aria-hidden="true"></i>Tambah Pendaftaran</h1>
         <p class="mb-0">Lengkapi data pendakian, anggota, dan persetujuan dalam satu alur.</p>
     </div>
@@ -24,15 +24,15 @@
 
             {{-- Preserve existing JS structure: all ids & name fields stay untouched. --}}
 
-            <div class="p-4 p-md-5">
+            <div class="p-3 p-md-5">
 
                 {{-- ===================== Section card 1: Informasi Pendaki ===================== --}}
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center gap-2 fw-bold">
+                        <h2 class="h6 mb-0 d-flex align-items-center gap-2 fw-bold">
                             <i class="fa fa-user-tie simaksi-icon" aria-hidden="true"></i>
                             Informasi Pendaki
-                        </div>
+                        </h2>
                     </div>
                     <div class="card-body">
                         {{-- Jika user datang dari tombol "Daftar SIMAKSI" (rute spesifik) --}}
@@ -116,10 +116,10 @@
                 {{-- ===================== Section card 2: Data Pendakian ===================== --}}
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center gap-2 fw-bold">
+                        <h2 class="h6 mb-0 d-flex align-items-center gap-2 fw-bold">
                             <i class="fa fa-route simaksi-icon" aria-hidden="true"></i>
                             Data Pendakian
-                        </div>
+                        </h2>
                     </div>
                     <div class="card-body">
                         <div class="row">
@@ -149,10 +149,10 @@
                 {{-- ===================== Section card 3: Anggota Pendakian ===================== --}}
                 <div class="card mb-4" id="anggotaContainer" style="display:none;">
                     <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center gap-2 fw-bold">
+                        <h2 class="h6 mb-0 d-flex align-items-center gap-2 fw-bold">
                             <i class="fa fa-users simaksi-icon" aria-hidden="true"></i>
                             Anggota Pendakian
-                        </div>
+                        </h2>
                     </div>
                     <div class="card-body">
                         <div id="anggotaList"></div>
@@ -162,10 +162,10 @@
                 {{-- ===================== Section card 4: Peminjaman Alat ===================== --}}
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center gap-2 fw-bold">
+                        <h2 class="h6 mb-0 d-flex align-items-center gap-2 fw-bold">
                             <i class="fa fa-toolbox simaksi-icon" aria-hidden="true"></i>
                             Peminjaman Alat
-                        </div>
+                        </h2>
                     </div>
                     <div class="card-body">
                         <div id="alatContainer" class="mb-3">
@@ -181,10 +181,10 @@
                 {{-- ===================== Section card 5: Ringkasan Biaya ===================== --}}
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center gap-2 fw-bold">
+                        <h2 class="h6 mb-0 d-flex align-items-center gap-2 fw-bold">
                             <i class="fa fa-receipt simaksi-icon" aria-hidden="true"></i>
                             Ringkasan Biaya
-                        </div>
+                        </h2>
                     </div>
                     <div class="card-body">
                         <div class="row g-3 align-items-center">
@@ -203,10 +203,10 @@
                 {{-- ===================== Section card 6: Persetujuan ===================== --}}
                 <div class="card mb-4">
                     <div class="card-header bg-transparent">
-                        <div class="d-flex align-items-center gap-2 fw-bold">
+                        <h2 class="h6 mb-0 d-flex align-items-center gap-2 fw-bold">
                             <i class="fa fa-circle-check simaksi-icon" aria-hidden="true"></i>
                             Persetujuan
-                        </div>
+                        </h2>
                     </div>
                     <div class="card-body">
                         <div class="alert alert-warning border-0">
@@ -243,9 +243,12 @@
 
 {{-- ===================== JS business logic tetap ada & DOM ids tetap sama ===================== --}}
 <script>
-$(document).ready(function(){
-    // no-op placeholder to preserve existing build if jQuery exists.
-});
+// jQuery is not loaded on this page; guard the placeholder so it no longer throws "$ is not defined".
+if (window.jQuery) {
+    window.jQuery(function () {
+        // no-op placeholder to preserve existing build if jQuery exists.
+    });
+}
 </script>
 
 {{-- NOTE: Business logic script dipertahankan dari file lama. Pastikan id/name tetap identik. --}}
@@ -693,8 +696,11 @@ document.addEventListener("DOMContentLoaded", function () {
     // 🔹 FETCH RUTE BERDASARKAN GUNUNG (UNTUK FORM MANUAL)
     // ==========================================================
     if (isManualForm && ruteSelect) {
-        gunungSelect.addEventListener('change', function() {
-            const gunungId = this.value;
+        // Each call bumps this; a response for an older choice is ignored.
+        let ruteRequest = 0;
+
+        function loadRute(gunungId) {
+            const request = ++ruteRequest;
 
             ruteSelect.innerHTML = '<option value="">Memuat...</option>';
             hargaInput.value = '0';
@@ -713,6 +719,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return res.json();
                 })
                 .then(data => {
+                    if (request !== ruteRequest) return;
                     ruteSelect.innerHTML = '<option value="">-- Pilih Rute --</option>';
 
                     if (data.length === 0) {
@@ -733,11 +740,23 @@ document.addEventListener("DOMContentLoaded", function () {
                     }
                 })
                 .catch(err => {
+                    if (request !== ruteRequest) return;
                     console.error('Error:', err);
                     ruteSelect.innerHTML = '<option value="">Gagal memuat rute</option>';
                     alert('⚠️ Gagal memuat data rute. Silakan coba lagi.');
                 });
+        }
+
+        gunungSelect.addEventListener('change', function() {
+            loadRute(this.value);
         });
+
+        // This listener is attached on DOMContentLoaded, which waits for the CDN scripts (snap.js,
+        // Bootstrap). The form is usable before that, so a gunung chosen earlier - or restored by the
+        // browser on reload/back - never fired a change we could hear. Load its routes now.
+        if (gunungSelect.value) {
+            loadRute(gunungSelect.value);
+        }
 
         ruteSelect.addEventListener('change', function() {
             const selectedOption = this.options[this.selectedIndex];

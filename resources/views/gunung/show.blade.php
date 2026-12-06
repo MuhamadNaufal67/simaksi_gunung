@@ -3,26 +3,27 @@
 @section('title', $gunung->nama_gunung)
 
 @section('content')
-<section class="container py-4 py-md-5">
+<section aria-labelledby="gunungShowTitle">
     {{-- Hero --}}
-    <div class="card-simaksi overflow-hidden mb-4 simaksi-hero">
-        <div class="p-4 p-md-5">
+    <header class="card-simaksi mb-4 simaksi-hero">
+        <div class="p-4 p-md-5 pb-5">
             <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3">
-                <div>
-                    <h1 class="h2 fw-bold mb-2">{{ $gunung->nama_gunung }}</h1>
+                <div class="min-w-0">
+                    <span class="page-heading-eyebrow text-white">Detail gunung</span>
+                    <h1 id="gunungShowTitle" class="h2 fw-bold mb-2 text-break">{{ $gunung->nama_gunung }}</h1>
                     <p class="mb-0 text-white-50 fw-semibold">Informasi resmi untuk rute dan pendakian yang lebih terarah</p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-                    <span class="badge badge-simaksi bg-light text-dark rounded-pill px-3 py-2 fw-bold">
-                        <i class="fa fa-map-marker-alt me-1"></i> {{ $gunung->lokasi }}
+                    <span class="badge badge-simaksi bg-light text-dark rounded-pill px-3 py-2 fw-bold text-wrap">
+                        <i class="fa fa-map-marker-alt me-1" aria-hidden="true"></i> {{ $gunung->lokasi }}
                     </span>
-                    <span class="badge badge-simaksi bg-success text-white rounded-pill px-3 py-2 fw-bold">
-                        <i class="fa fa-mountain me-1"></i> {{ number_format($gunung->ketinggian,0,',','.') }} mdpl
+                    <span class="badge badge-simaksi bg-light text-dark rounded-pill px-3 py-2 fw-bold">
+                        <i class="fa fa-mountain me-1" aria-hidden="true"></i> {{ number_format($gunung->ketinggian,0,',','.') }} mdpl
                     </span>
                 </div>
             </div>
         </div>
-    </div>
+    </header>
 
     <div class="row g-4">
         <div class="col-12 col-lg-8">
@@ -33,7 +34,7 @@
                         @if($gunung->gambar)
                             <div class="simaksi-media simaksi-media-320">
                                 <img src="{{ asset('images/gunung/' . $gunung->gambar) }}" alt="{{ $gunung->nama_gunung }}"
-                                     class="w-100 h-100 simaksi-cover">
+                                     class="w-100 h-100 simaksi-cover" width="960" height="320" fetchpriority="high">
                             </div>
                         @else
                             <div class="p-5 text-center">
@@ -64,7 +65,7 @@
 
                 <hr class="my-4">
 
-                <div class="text-muted simaksi-text-relaxed">
+                <div class="text-muted simaksi-text-relaxed text-break">
                     {{ $gunung->deskripsi }}
                 </div>
             </div>
@@ -119,11 +120,11 @@
                 <div class="d-grid gap-3">
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-muted fw-semibold">Gunung</span>
-                        <span class="fw-bold">{{ $gunung->nama_gunung }}</span>
+                        <span class="fw-bold text-end text-break">{{ $gunung->nama_gunung }}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-muted fw-semibold">Lokasi</span>
-                        <span class="fw-bold text-end">{{ $gunung->lokasi }}</span>
+                        <span class="fw-bold text-end text-break">{{ $gunung->lokasi }}</span>
                     </div>
                     <div class="d-flex justify-content-between align-items-center">
                         <span class="text-muted fw-semibold">Harga SIMAKSI</span>
@@ -134,11 +135,11 @@
                 <hr class="my-4">
 
                 <a href="{{ route('rute.by-gunung', $gunung->id_gunung) }}" class="btn btn-simaksi-primary w-100 fw-bold rounded-4 py-2">
-                    <i class="fa fa-paper-plane me-2"></i> Lihat Rute & Daftar
+                    <i class="fa fa-paper-plane me-2" aria-hidden="true"></i> Lihat Rute & Daftar
                 </a>
 
                 <a href="{{ route('panduan') }}" class="btn btn-simaksi-secondary w-100 fw-bold rounded-4 py-2 mt-2">
-                    <i class="fa fa-book me-2"></i> Baca Panduan
+                    <i class="fa fa-book me-2" aria-hidden="true"></i> Baca Panduan
                 </a>
             </div>
         </div>

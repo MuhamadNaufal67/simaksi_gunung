@@ -23,17 +23,13 @@
     .dash-wrap{ display:flex; flex-direction:column; gap:var(--simaksi-space-8); }
 
     /* ---------- Hero ---------- */
+    /* Colours, ridge art and overflow come from .simaksi-hero (partials/simaksi-tokens) */
     .dash-hero{
         border-radius:var(--simaksi-radius-card);
-        border:0;
-        color:#fff;
-        background:var(--simaksi-accent);
-        padding:var(--simaksi-space-8);
-        position:relative;
-        overflow:hidden;
+        padding:var(--simaksi-space-8) var(--simaksi-space-8) calc(var(--simaksi-space-8) + 24px);
     }
     .dash-hero :focus-visible{ outline-color:#fff; }
-    .dash-hero .greeting{ font-size:clamp(var(--simaksi-fs-lg), 2vw, var(--simaksi-fs-xl)); line-height:var(--simaksi-lh-heading); font-weight:800; letter-spacing:-.01em; margin-bottom:var(--simaksi-space-2); }
+    .dash-hero .greeting{ color:#fff; margin:0 0 var(--simaksi-space-2); font-size:clamp(var(--simaksi-fs-lg), 2vw, var(--simaksi-fs-xl)); line-height:var(--simaksi-lh-heading); font-weight:800; letter-spacing:-.01em; }
     .dash-hero .subtitle{ color:rgba(255,255,255,.88); font-size:var(--simaksi-fs-base); margin-bottom:0; }
     .dash-hero .btn-hero{ background:#fff; border:1px solid #fff; color:var(--simaksi-accent); white-space:nowrap; }
     .dash-hero .btn-hero:hover{ background:var(--simaksi-bg); border-color:var(--simaksi-bg); color:var(--simaksi-accent); }
@@ -115,33 +111,19 @@
     }
     .gunung-card .thumb{ width:100%; height:128px; object-fit:cover; display:block; background:var(--simaksi-bg); }
     .gunung-card-body{ padding:var(--simaksi-space-4); }
-    .gunung-card-body h5{ font-size:var(--simaksi-fs-base); font-weight:700; margin-bottom:var(--simaksi-space-1); color:var(--simaksi-text); }
+    .gunung-card-body h3{ font-size:var(--simaksi-fs-base); font-weight:700; margin-bottom:var(--simaksi-space-1); color:var(--simaksi-text); }
     .gunung-card-body p{ font-size:var(--simaksi-fs-sm); color:var(--simaksi-muted); margin-bottom:var(--simaksi-space-1); }
     .gunung-card-body small{ color:var(--simaksi-accent); font-weight:600; }
 
-    /* ---------- History table (scrolls inside its card on small screens) ---------- */
-    .history-table-wrap{ background:var(--simaksi-card); border:1px solid var(--simaksi-border); border-radius:var(--simaksi-radius-card); box-shadow:var(--simaksi-shadow); overflow-x:auto; -webkit-overflow-scrolling:touch; }
-    .history-table{ width:100%; min-width:640px; border-collapse:separate; border-spacing:0; margin-bottom:0; }
-    .history-table thead th{
-        font-size:var(--simaksi-fs-xs); text-transform:uppercase; letter-spacing:.05em;
-        color:var(--simaksi-muted); font-weight:700; padding:var(--simaksi-space-3) var(--simaksi-space-4);
-        background:var(--simaksi-bg);
-        border-bottom:1px solid var(--simaksi-border); text-align:left; white-space:nowrap;
-    }
-    .history-table tbody td{
-        padding:var(--simaksi-space-3) var(--simaksi-space-4); font-size:var(--simaksi-fs-sm); border-bottom:1px solid var(--simaksi-border);
-        vertical-align:middle;
-    }
-    .history-table tbody tr:last-child td{ border-bottom:0; }
-    .history-table tbody tr:hover td{ background:var(--simaksi-primary-soft); }
-    .history-table .btn-row-action{
-        display:inline-flex; align-items:center; gap:var(--simaksi-space-2);
+    /* ---------- Row action (history table; table itself uses shared .table/.table-stack) ---------- */
+    .btn-row-action{
+        display:inline-flex; align-items:center; justify-content:center; gap:var(--simaksi-space-2);
         min-height:var(--simaksi-touch);
         background:var(--simaksi-card); border:1px solid var(--simaksi-border); color:var(--simaksi-text);
         font-weight:600; font-size:var(--simaksi-fs-sm); padding:var(--simaksi-space-2) var(--simaksi-space-3); border-radius:var(--simaksi-radius-control);
         text-decoration:none; transition:border-color .15s ease, color .15s ease;
     }
-    .history-table .btn-row-action:hover{ border-color:var(--simaksi-primary); color:var(--simaksi-accent); }
+    .btn-row-action:hover{ border-color:var(--simaksi-primary); color:var(--simaksi-accent); }
 
     /* Timeline styles live in partials/simaksi-tokens (shared with pendaftaran.edit) */
 
@@ -157,7 +139,7 @@
 
     @media (max-width: 576px){
         .dash-wrap{ gap:var(--simaksi-space-6); }
-        .dash-hero{ padding:var(--simaksi-space-6) var(--simaksi-space-4); }
+        .dash-hero{ padding:var(--simaksi-space-6) var(--simaksi-space-4) calc(var(--simaksi-space-6) + 16px); }
         .dash-card{ padding:var(--simaksi-space-4); }
         .progress-step .step-label{ font-size:var(--simaksi-fs-xs); }
     }
@@ -169,25 +151,25 @@
 <div class="dash-wrap">
 
   {{-- ===================== HERO + GREETING ===================== --}}
-  <div class="dash-hero">
+  <header class="dash-hero simaksi-hero">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative">
       <div>
-        <div class="greeting">Selamat datang, {{ Auth::user()->name ?? 'Pendaki' }} <i class="fa fa-hand" aria-hidden="true"></i></div>
+        <h1 class="greeting text-break">Selamat datang, {{ Auth::user()->name ?? 'Pendaki' }} <i class="fa fa-hand" aria-hidden="true"></i></h1>
         <p class="subtitle">Kelola pendaftaran, pantau status, dan jelajahi gunung populer.</p>
       </div>
       <a href="{{ route('pendaftaran.create') }}" class="btn btn-hero fw-bold">
-        <i class="fa fa-file-pen me-2"></i> Isi Formulir SIMAKSI
+        <i class="fa fa-file-pen me-2" aria-hidden="true"></i> Isi Formulir SIMAKSI
       </a>
     </div>
-  </div>
+  </header>
 
   {{-- ===================== QUICK ACTION ===================== --}}
   <div>
     <div class="quick-action-row">
-      <a href="{{ route('pendaftaran.create') }}" class="quick-action"><i class="fa fa-file-pen"></i> Formulir Baru</a>
-      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-clock-rotate-left"></i> Riwayat Pendaftaran</a>
-      <a href="{{ route('gunung.index') }}" class="quick-action"><i class="fa fa-mountain"></i> Jelajahi Gunung</a>
-      <a href="{{ route('panduan') }}" class="quick-action"><i class="fa fa-book"></i> Panduan Pendakian</a>
+      <a href="{{ route('pendaftaran.create') }}" class="quick-action"><i class="fa fa-file-pen" aria-hidden="true"></i> Formulir Baru</a>
+      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-clock-rotate-left" aria-hidden="true"></i> Riwayat Pendaftaran</a>
+      <a href="{{ route('gunung.index') }}" class="quick-action"><i class="fa fa-mountain" aria-hidden="true"></i> Jelajahi Gunung</a>
+      <a href="{{ route('panduan') }}" class="quick-action"><i class="fa fa-book" aria-hidden="true"></i> Panduan Pendakian</a>
     </div>
   </div>
 
@@ -240,17 +222,17 @@
   @endphp
   @if($pendaftaranAktif)
     <div>
-      <div class="section-title">
-        <span class="icon-badge"><i class="fa fa-route"></i></span>
+      <h2 class="section-title">
+        <span class="icon-badge" aria-hidden="true"><i class="fa fa-route"></i></span>
         Progress Status Pendaftaran Terbaru
-      </div>
+      </h2>
       <div class="dash-card">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
           <div>
             <div class="fw-bold dash-card-title">{{ $pendaftaranAktif->rutePendakian->gunung->nama_gunung ?? 'Gunung' }}</div>
             <small class="text-muted">Tanggal pendakian: {{ \Carbon\Carbon::parse($pendaftaranAktif->tanggal_pendakian)->format('d M Y') }}</small>
           </div>
-          <a href="{{ route('pendaftaran.edit', $pendaftaranAktif->id_pendaftaran) }}" class="quick-action"><i class="fa fa-eye"></i> Lihat Detail</a>
+          <a href="{{ route('pendaftaran.edit', $pendaftaranAktif->id_pendaftaran) }}" class="quick-action"><i class="fa fa-eye" aria-hidden="true"></i> Lihat Detail</a>
         </div>
 
         @php
@@ -291,10 +273,10 @@
   {{-- ===================== STATUS PEMINJAMAN ALAT ===================== --}}
   @if($pendaftaranSaya->whereNotNull('peminjaman_id')->count() > 0)
     <div>
-      <div class="section-title">
-        <span class="icon-badge"><i class="fa fa-toolbox"></i></span>
+      <h2 class="section-title">
+        <span class="icon-badge" aria-hidden="true"><i class="fa fa-toolbox"></i></span>
         Status Peminjaman Alat
-      </div>
+      </h2>
       <div class="row g-3">
         @foreach($pendaftaranSaya->whereNotNull('peminjaman_id') as $pendaftaran)
           <div class="col-12 col-md-6 col-lg-4">
@@ -359,16 +341,16 @@
     }
   @endphp
   <div>
-    <div class="section-title">
-      <span class="icon-badge"><i class="fa fa-fire"></i></span>
+    <h2 class="section-title">
+      <span class="icon-badge" aria-hidden="true"><i class="fa fa-fire"></i></span>
       Gunung Populer Minggu Ini
-    </div>
+    </h2>
     <div class="gunung-list">
       @forelse($gunungPopuler as $gunung)
         <div class="gunung-card">
-          <img class="thumb" src="{{ asset_gunung_img($gunung->nama_gunung) }}" alt="{{ $gunung->nama_gunung }}">
+          <img class="thumb" src="{{ asset_gunung_img($gunung->nama_gunung) }}" alt="{{ $gunung->nama_gunung }}" width="400" height="128" loading="lazy" decoding="async">
           <div class="gunung-card-body">
-            <h5>{{ $gunung->nama_gunung }}</h5>
+            <h3 class="text-break">{{ $gunung->nama_gunung }}</h3>
             <p>Ketinggian: {{ number_format($gunung->ketinggian, 0, ',', '.') }} mdpl</p>
             <small>{{ $gunung->pendaki_minggu_ini ?? 0 }} pendaki minggu ini</small>
           </div>
@@ -382,15 +364,16 @@
   {{-- ===================== RIWAYAT PENDAFTARAN ===================== --}}
   <div>
     <div class="section-head-row">
-      <div class="section-title">
-        <span class="icon-badge"><i class="fa fa-clock-rotate-left"></i></span>
+      <h2 class="section-title">
+        <span class="icon-badge" aria-hidden="true"><i class="fa fa-clock-rotate-left"></i></span>
         Riwayat Pendaftaran
-      </div>
-      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-list"></i> Lihat Semua</a>
+      </h2>
+      <a href="{{ route('pendaftaran.index') }}" class="quick-action"><i class="fa fa-list" aria-hidden="true"></i> Lihat Semua</a>
     </div>
 
-    <div class="history-table-wrap">
-      <table class="history-table">
+    <div class="card-simaksi">
+      <div class="table-responsive">
+      <table class="table table-hover align-middle table-stack">
         <thead>
           <tr>
             <th>Gunung</th>
@@ -403,9 +386,9 @@
         <tbody>
           @forelse($pendaftaranSaya->take(8) as $p)
             <tr>
-              <td class="fw-semibold">{{ $p->rutePendakian->gunung->nama_gunung ?? '-' }}</td>
-              <td>{{ \Carbon\Carbon::parse($p->tanggal_pendakian)->format('d M Y') }}</td>
-              <td>
+              <td class="fw-semibold" data-label="Gunung">{{ $p->rutePendakian->gunung->nama_gunung ?? '-' }}</td>
+              <td data-label="Tanggal Pendakian">{{ \Carbon\Carbon::parse($p->tanggal_pendakian)->format('d M Y') }}</td>
+              <td data-label="Status">
                 @if($p->status == 'disetujui')
                   <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">Disetujui</span>
                 @elseif($p->status == 'ditolak')
@@ -414,18 +397,18 @@
                   <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-3 py-2">Menunggu</span>
                 @endif
               </td>
-              <td>
+              <td data-label="Pembayaran">
                 @if($p->status_pembayaran == 'lunas')
                   <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">Lunas</span>
                 @else
                   <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-2">Belum</span>
                 @endif
               </td>
-              <td>
+              <td class="table-stack-actions">
                 @if($p->status == 'disetujui')
-                  <a href="{{ route('pendaftaran.cetak', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-download"></i> Cetak</a>
+                  <a href="{{ route('pendaftaran.cetak', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-download" aria-hidden="true"></i> Cetak</a>
                 @else
-                  <a href="{{ route('pendaftaran.edit', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-eye"></i> Detail</a>
+                  <a href="{{ route('pendaftaran.edit', $p->id_pendaftaran) }}" class="btn-row-action"><i class="fa fa-eye" aria-hidden="true"></i> Detail</a>
                 @endif
               </td>
             </tr>
@@ -434,15 +417,16 @@
           @endforelse
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 
   {{-- ===================== ACTIVITY TIMELINE ===================== --}}
   <div>
-    <div class="section-title">
-      <span class="icon-badge"><i class="fa fa-timeline"></i></span>
+    <h2 class="section-title">
+      <span class="icon-badge" aria-hidden="true"><i class="fa fa-timeline"></i></span>
       Aktivitas Terbaru
-    </div>
+    </h2>
     <div class="dash-card">
       <div class="timeline">
         @forelse($pendaftaranSaya->take(6) as $p)
