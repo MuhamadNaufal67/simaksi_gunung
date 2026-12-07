@@ -7,6 +7,8 @@
 ![Midtrans](https://img.shields.io/badge/Midtrans-Sandbox-00AEEF?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Portfolio-success?style=for-the-badge)
 
+**Demo:** https://simaksi-gunung-124r.vercel.app
+
 ## Deskripsi Singkat
 
 SIMAKSI Gunung adalah aplikasi berbasis Laravel yang dirancang untuk membantu proses pengelolaan Surat Izin Masuk Kawasan Konservasi bagi kegiatan pendakian gunung. Sistem ini mendukung alur pendaftaran pendaki, manajemen data gunung dan rute pendakian, dashboard admin dan user, pembayaran Midtrans sandbox, export PDF, serta tampilan responsif untuk kebutuhan presentasi portfolio dan pengembangan lanjutan.
@@ -47,7 +49,7 @@ Jika file belum tersedia, lihat panduan di [docs/images/README.md](docs/images/R
 
 - Backend: Laravel 12
 - Bahasa pemrograman: PHP 8.2+
-- Database: MySQL
+- Database: MySQL (lokal), Neon Postgres (produksi di Vercel)
 - Frontend: Blade, Bootstrap 5, JavaScript
 - Build tool: Vite
 - PDF export: `barryvdh/laravel-dompdf`
@@ -84,6 +86,15 @@ Jika file belum tersedia, lihat panduan di [docs/images/README.md](docs/images/R
 
 Catatan:
 Beberapa integrasi lanjutan masih bersifat pengembangan bertahap dan dirangkum pada bagian roadmap.
+
+## Integrasi dengan Peminjaman Alat
+
+SIMAKSI terhubung ke layanan terpisah [Peminjaman Alat](https://github.com/MuhamadNaufal67/peminjaman-alat) (repo privat) lewat REST API dan webhook. Saat mendaftar, pendaki dapat memilih alat yang ingin dipinjam. SIMAKSI membuat pengajuan peminjaman di layanan itu, lalu menerima perubahan statusnya lewat webhook.
+
+- Webhook dilindungi secret bersama (`WEBHOOK_SECRET`, harus sama dengan `APP_WEBHOOK_SECRET` di Peminjaman Alat).
+- Alamat layanan diatur lewat `PEMINJAMAN_API_URL`, `PEMINJAMAN_BASE_URL`, dan `SIMAKSI_WEBHOOK_URL` di `.env`.
+- Bila layanan peminjaman tidak dapat dijangkau, daftar alat dikembalikan kosong dan aplikasi tidak error (ada pengujian untuk skenario ini).
+- Langkah deploy ke Vercel dan Neon ada di [README_DEPLOY.md](README_DEPLOY.md).
 
 ## Instalasi Lokal
 
@@ -167,17 +178,6 @@ Setelah itu buka:
 ```text
 http://127.0.0.1:8000
 ```
-
-## Akun Demo Seeder
-
-Beberapa akun demo ditemukan dari seeder yang ada di repository:
-
-- Admin: `admin@simaksi.com` / `admin123`
-- User: `user@simaksi.com` / `user123`
-- Admin tambahan: `admin@gmail.com` / `admin123`
-
-Catatan:
-Gunakan akun demo ini hanya untuk pengujian lokal atau kebutuhan presentasi portfolio.
 
 ## Author
 
